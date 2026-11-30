@@ -5848,3 +5848,53 @@ the same tags, even when only one package changed: the worker hands the
 specialist its environment, so a deployment that mixed versions could break
 without anything saying why. They are built for amd64 and arm64, because the
 first place most people run the pipeline is their own laptop.
+
+
+## Skills hold procedure; engagements hold facts (2026-11-30)
+
+**The observation.** On two engagements in October and November 2026, skills
+used on one product collected that product's facts. A skill for closing an
+epic, written for one product, accumulated real lessons over a month, each
+with the incident behind it. They sat beside that product's addresses,
+commands, test data and scripts, in one person's skill folder. The specialist,
+the developers and other teams never saw the lessons, and the skill could not
+be shared without rewriting it. A prompt for answering an API map as the
+architect was about four fifths procedure any team could use and one fifth
+facts about one system: which channels were retired, what could not be run in
+production, where one job scheduler's tasks lived. The fifth made the whole
+unusable elsewhere. In both cases the facts were true and useful. They were in
+the wrong place.
+
+**Rule.** A skill or agent definition in this repository says what has to be
+accomplished and how to go about it, and nothing that is true of only one
+system. The test for any sentence is: would this be true for another team's
+stack? A named technology may appear as an example, marked as one, when the
+sentence still holds with a different example in its place. The rule and what
+it keeps out are in `CONTRIBUTING.md`, "Skills hold procedure; engagements hold
+facts".
+
+**Where the facts go.** Each kind of fact has a home, which is the home of the
+role that owns the decision: the requirements document for what the product
+must do, the design evidence and the design issue's description for how it
+looks and behaves, and each surface's conventions file for how that surface is
+built, run, tested or changed. A skill reads a fact from its home, asks when it
+is not there, and offers to record the answer in that home. There is no
+separate document for technical facts that span surfaces: a fact about several
+surfaces is written into each one's conventions file. The specialist reads
+conventions files and the design issue and never a person's desktop skill, so
+a fact that matters to how code is written has to be where the specialist
+looks.
+
+**Why this is not "No Private References".** That rule keeps out anything that
+identifies a real team, client or person. A sentence can identify nobody and
+still be true of only one system. The two rules are stated separately for that
+reason.
+
+**Why it is not pattern-checked.** Whether a sentence is true of only one
+system is a judgment, and a pattern check would be wrong too often.
+`scripts/check-no-private-references.mjs` is unchanged, and the test is put to
+each line by the reviewer.
+
+**What it does not do.** It changes no existing skill or agent definition, and
+it does not tell a team what to put in a private fork, though the same test is
+a good one there.

@@ -67,7 +67,7 @@ them, is in the design ledger.
 | `docs/design-ledger.md` | The design record: every rule, the observation that forced it, and what it superseded. Read this before proposing a change. |
 | `docs/engagement-readiness.pdf` | What has to be true before a new engagement's first requirements document enters the pipeline, and the procedures humans run by hand. |
 | `agents/` | The four agent definitions — Intake, Specification, Decompose, and the one generic Specialist. Invariant; teams use them as-is. |
-| `skills/` | Team-forked templates the agents load: what a well-formed requirements doc, epic, API map, and story look like, the house prose standard, and the architect's conventions interview. For which skills a person runs, by role, see `desktop-skills/README.md`. |
+| `skills/` | Team-forked templates the agents load: what a well-formed requirements doc, epic, API map, and story look like, the house prose standard, and the architect's conventions interview. For which skills a person runs, by role, see `desktop-skills/README.md`. Before changing one, read "Skills hold procedure; engagements hold facts" in `CONTRIBUTING.md`. |
 | `desktop-skills/` | Skills a person runs in their own Claude session, listed by role — creating an ad-hoc story or epic, and reviewing a specialist's pull request. Its README lists every person-run skill for each role, including the two that live in `skills/`. |
 | `webhook-listener/` | The app that receives tracker webhooks, routes on labels and status, and wakes the shaping agents. |
 | `dispatch-worker/` | The Temporal worker that turns a story's status move into a specialist run: dependency check, branch, container launch, PR watch. |
@@ -76,7 +76,7 @@ them, is in the design ledger.
 | `docs/local-development.pdf` | Bringing the whole thing up locally. |
 | `docs/development-tier-dispatch.pdf` | The manual fallback for dispatching a specialist without the app. |
 | `docs/source/` | The Markdown the PDFs above are rendered from — edit here, then run `scripts/build-docs-pdf.py`. |
-| `CONTRIBUTING.md` | The checks that must pass, and the rule that nothing here references a private artifact. |
+| `CONTRIBUTING.md` | The checks that must pass, the rule that nothing here references a private artifact, and the rule that a skill or agent definition holds procedure and never one system's facts. |
 
 ## Get started
 
