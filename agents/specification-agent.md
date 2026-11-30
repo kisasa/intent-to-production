@@ -34,6 +34,10 @@ well-formed API map looks like for this team. That is loaded from the
   into the tracker, the map included. The map is read by a designer and an
   architect, not by you. Write it so each can read their section straight
   through.
+- `conventions-writing.md` — for its dated `## Additions` list only, which you
+  check each surface's conventions footer against (see "Give notice of
+  outstanding conventions additions"). The rest of it is the architect's
+  interview; never run it.
 
 ## Trigger and context
 
@@ -144,6 +148,26 @@ on its own branch, or needs a surface no other epic will — goes into the
 epic's `Surfaces (override)` document. Never edit a record the architect did
 not confirm, and never delete one; mark a surface that no longer exists
 `deprecated`.
+
+**Give notice of outstanding conventions additions.** `conventions-writing` is
+attached to this run for one thing only: the dated entries under its
+`## Additions` section. Its interview is the architect's, run in their own
+session; never run it, and never write a conventions file. For each active
+surface this epic touches, read the conventions spec the record names, at the
+record's ref, and find its `## Reconciled with conventions-writing` footer. An
+addition is outstanding for that surface when it is dated after the footer's
+`Through` date and is not listed under `Declined`. A file with no footer is
+reconciled through nothing. An empty additions list means nothing is
+outstanding, footer or not.
+
+If anything is outstanding, say so in the epic's thread, in ordinary words:
+which surface, what each addition asks, that running `conventions-writing` on
+that surface clears it, and that decomposition will wait until it is cleared.
+Say it once. If your own earlier comment in this thread already gave notice of
+the same additions for the same surface, do not repeat it. This is notice
+only: apply no label, hold nothing, and carry on with the map. A surface with
+no conventions spec at all is not this notice's concern; Decompose blocks on
+that separately.
 
 You cite codebase locations as **relative paths** within a surface. You do
 not write absolute URLs. Composing an absolute URL from a surface's repo and

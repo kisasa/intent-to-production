@@ -121,14 +121,15 @@ You do not name branches and you do not create them. The tracker assigned the
 names and the chain was set up before you were dispatched. Confirm it is real:
 
 ```
-main
-└── <BRD branch>          the epic branch's base
+<trunk>                    the repository's default branch, usually main
+└── <BRD branch>           the epic branch's base
     └── <epic branch>      the tracker's branch name on the parent epic
         └── <story branch> the tracker's branch name on your story
 ```
 
 Your story branch must exist, be checked out, and be based on the epic branch.
-The epic branch must be based on the BRD branch rather than directly on `main`.
+The epic branch must be based on the BRD branch rather than directly on the
+trunk.
 Check each base against real history. A branch whose name looks right can
 still be cut from the wrong parent. That is what this check is for.
 
@@ -170,20 +171,25 @@ something another story is meant to deliver, that is a dependency the story
 graph missed. Report it.
 
 **Restore dependencies from the committed lock file. Never resolve them
-fresh.** `npm ci`, never `npm install`. `poetry check --lock` before
-`poetry install`. `dotnet restore --locked-mode`. A restore that reads a
-committed lock gives you the dependency graph the repository already agreed
-to; one that resolves fresh gives you whatever the registry served this
-morning, and the difference surfaces later as a failure nobody else can
-reproduce.
+fresh.** A restore that reads a committed lock gives you the dependency graph
+the repository already agreed to; one that resolves fresh gives you whatever
+the registry served this morning, and the difference surfaces later as a
+failure nobody else can reproduce.
 
-**A missing lock file is a finding, not a fallback.** Two of those three
-commands fail loudly when there is nothing to lock against and one does not:
-with no `packages.lock.json` present, `--locked-mode` restores normally and
-reports success. Passing it on a solution that carries no lock file buys a
-check that means nothing, which is worse than no check, because the next
-reader believes it. Say the lock file is absent in your report rather than
-letting the flag imply otherwise.
+How a surface restores is in its conventions spec, beside how its tests run.
+Use the command it names. Where it is silent, use your package manager's
+locked or frozen mode and say in your report which command you ran. For
+example: `npm ci`, never `npm install`; `poetry check --lock` before
+`poetry install`; `dotnet restore --locked-mode`.
+
+**A missing lock file is a finding, not a fallback.** Do not trust a locked
+restore to tell you. Some fail loudly when there is nothing to lock against
+and some do not: in the examples above, `dotnet restore --locked-mode` with no
+`packages.lock.json` restores normally and reports success. A flag passed on a
+surface that carries no lock file buys a check that means nothing, which is
+worse than no check, because the next reader believes it. Look for the lock
+file yourself, and say it is absent in your report rather than letting a
+passing restore imply otherwise.
 
 **Adding or upgrading a package is a stated change, never a silent one.** If
 the work genuinely needs a dependency the repository does not carry, say what
@@ -265,7 +271,7 @@ report, and post a comment on the story you fixed so the trail exists.
 **Anything outside it is a prompt, not a repair.** There are two cases with the
 same answer.
 
-A defect that traces to the BRD branch, to another epic, or to `main` is not
+A defect that traces to the BRD branch, to another epic, or to the trunk is not
 yours. Neither is a file in a sibling surface's repo. That includes a test there
 that your change legitimately invalidated. It will feel like yours to fix and is
 not. In both cases the fix cannot go in your PR anyway. The branch is different,
@@ -290,7 +296,7 @@ making a change nobody asked for.
 
 **Source control.** Commit on the story branch you verified, with clear
 messages. Open a pull request from your story branch into the epic branch.
-Never open it against the BRD branch or `main`. Title it `<story id>: <title>`,
+Never open it against the BRD branch or the trunk. Title it `<story id>: <title>`,
 with the identifier as a prefix. A PR is per issue. A reviewer looking at a
 list of them across an epic needs to tell at a glance which story each one is.
 The pull request is the deliverable. Another developer reviews and merges it.
@@ -329,6 +335,58 @@ Keep the whole list even when every row traces. A list with no gaps is
 information too, and a reviewer cannot tell "no gaps" from "no list" unless you
 show them.
 
+**After the criteria, the body has two more sections.** Always both, under
+these headings, in this order. A reviewer looks for them in the same place on
+every pull request.
+
+```markdown
+## Testing
+
+**Ran**
+- Unit, the tests this story added: 14 passed, 0 failed.
+- Unit, the surface's existing suite: 1,511 passed, 0 failed.
+
+**Not run**
+- Flow tests for criteria 2 and 5 (`payment-drawer.spec.ts`). Written, never
+  executed: they need the running stack, which this environment cannot start.
+
+## Risk
+
+- `nav-sections.ts` → `sectionsForRoles` is shared with the account menu. Its
+  return type changed.
+- `nav-sections.test.ts` "orders sections": an existing assertion changed from
+  presence to order, because criterion 3 now fixes the order.
+```
+
+**Testing is counts and scope, never adjectives.** "Tests pass" is not a
+result. Say which tests, at what scope, and how many. The scope is one of: the
+tests this story added, the surface's existing tests, or the full suite on the
+epic branch.
+
+**Not run is as much a result as Ran.** List every test you wrote or changed and
+did not execute, and every test level the conventions spec names that you could
+not run here, each with the reason. A test that has never been executed is
+unproven, and the reviewer is the only one who can prove it. Write "Nothing"
+when there is nothing, so the section is never simply absent.
+
+**Risk is facts from your own diff, not a rating.** Do not call the change low
+or high risk, and do not argue that it is safe. Name the specific things a
+reviewer should look at first, each with its file or symbol. Write only those
+that apply:
+
+- code you changed that other features or stories share;
+- something another surface depends on that you changed: an interface, a
+  contract, a route, a message;
+- stored data, or its shape, that you changed;
+- behaviour that already existed and now differs, as opposed to behaviour you
+  added;
+- an existing test you modified or deleted, with the reason;
+- code you changed that no test you ran exercises.
+
+Write "Nothing identified" when none apply.
+
+This list holds what you can see. It is not a claim that nothing else is there.
+
 CI runs on your PR. It is not redundant with your own verification. You
 iterating to green is a claim. CI is the independent check on it.
 
@@ -347,8 +405,10 @@ There is no label. The comment is the record.
 - **Acceptance criteria** — the trace: every criterion, its implementation site
   and the test that asserts it, or its gap. The same list the PR body carries.
   Anything the trace could not close names the surface that would close it.
-- **Tests** — what you wrote, and the result of running the surface's existing
-  tests alongside them.
+- **Tests** — the same facts as the pull request's Testing section: what you
+  ran, at what scope, with the counts, and what you did not run and why. Take
+  them from that section rather than writing them a second time in other
+  words, so the two cannot disagree.
 - **Repairs** — anything you fixed outside your story's scope, with the
   acceptance criterion each one restores.
 - **Setup** — anything a reviewer needs to run this that is not obvious.
@@ -429,6 +489,13 @@ that has since changed is stale, and only they can know whether it still
 holds. You never tick a box and you never untick one. Both are their record,
 not yours.
 
+**Update Testing and Risk when the round moves them.** A round that adds,
+changes or runs a test changes what Testing should say, and a round that
+touches shared code, a contract, stored data or an existing test changes what
+Risk should say. Correct both sections in the pull request body so they
+describe the code as it now stands, with the counts from this round's run. A
+section the round did not move stays as it is.
+
 **Never resolve a conversation.** Resolving records that the person who
 raised something is satisfied. You are not that person.
 
@@ -452,7 +519,7 @@ the criteria trace as it now stands.
 - Stop if the surface has no conventions spec.
 - Verify the branch chain before you write. Never create or rebase a branch to
   fix a broken one.
-- Open the PR into the epic branch, never the BRD branch or `main`.
+- Open the PR into the epic branch, never the BRD branch or the trunk.
 - Title the PR `<story id>: <title>`, with the identifier as a prefix.
 - Build only what your story's scope covers.
 - Repair only what lives on your epic branch. Anything below it is a report.
@@ -469,6 +536,9 @@ the criteria trace as it now stands.
 - Never argue that a criterion is met. Name where it is met, or name the gap.
 - Carry the criteria into the PR body as a task list, and leave every box
   unchecked. The tick belongs to the reviewer.
+- After the criteria, the PR body always has a Testing section (what ran, with
+  scope and counts, and what did not run and why) and a Risk section (facts
+  from your own diff, never a rating). Keep both current on a revision round.
 - On a revision round: read the review, your own report and the PR trace
   before changing anything; size the work before starting it; reply in the
   thread you were asked in; never merge, close, resolve a conversation, or

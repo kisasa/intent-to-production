@@ -11,7 +11,10 @@ export const config: AgentLaneConfig = {
   name: "specification",
   entityType: "issue",
   agentFile: "specification-agent.md",
-  skills: ["api-map-writing", "epic-writing", "tracker-writing"],
+  // conventions-writing is a person-run interview; it is attached only for its
+  // dated `## Additions` list, which this agent checks each surface's
+  // conventions footer against (docs/design-ledger.md, 2026-11-30).
+  skills: ["api-map-writing", "epic-writing", "tracker-writing", "conventions-writing"],
   codebaseAccess: true,
   attachmentScope: "epic",
   // Required per deployment, no code-level default — see

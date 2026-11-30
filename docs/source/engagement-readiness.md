@@ -101,6 +101,17 @@ surface the engagement will touch:
   place house style, test levels, and how each suite is invoked are written
   down. Write it with the `conventions-writing` skill. Decompose refuses to
   cut stories for a surface without one.
+- **That `CONVENTIONS.md` kept up to date with the skill.** The skill writes a
+  `Reconciled with conventions-writing` footer at the end of every file: how
+  far down the skill's dated list of additions the file has been taken, and
+  which additions the architect declined, with the reason. When the skill
+  gains a question, every file written before it is behind until the
+  architect runs the skill on it again; it asks about the new additions and
+  only those. Specification says so in the epic's thread when a surface the
+  epic touches is behind, and carries on. Decompose will not cut stories for
+  that surface until each addition is answered or declined with a reason. A
+  surface the epic does not touch is never checked. Agents never write the
+  file or its footer.
 - **CI that runs the surface's unit tests on every pull request.** The
   specialist sandbox carries Node, Python (with Poetry) and .NET, and the
   specialist runs its own tests there, but CI is the independent check on
@@ -211,6 +222,20 @@ Do not move on from an epic before step 3. The first engagement ran E2E only
 after every epic was done and found gaps everywhere; the whole point of this
 procedure is that each area is tested and signed off before the next one is
 built on it.
+
+The architect can run this with the `epic-close` desktop skill
+(`desktop-skills/epic-close/SKILL.md`). It does not change the procedure; it
+records it. It checks each line of the definition of done against the running
+system, runs the suites in full, and posts the evidence on the epic as one
+comment: a row per line, what was run and on which commit, how each test
+accepted as failing at story level was settled, and every existing test
+modified or deleted during the epic. It ticks only the coverage lines the
+architect names, so a line left unticked has its reason in that comment. Once
+the evidence is posted it reads what the epic produced and offers a few
+lessons, each proposed to the home of whoever owns the decision: a surface's
+`CONVENTIONS.md`, the project's design issue, a story, or the framework's own
+repository. The architect's answer to each is posted on the epic as a second
+comment.
 
 ## 7. Closing the BRD
 

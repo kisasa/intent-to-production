@@ -97,3 +97,19 @@ gh pr view N --repo OWNER/REPO --json body --jq .body | grep -E '^- \[.\] \*\*[0
 ```
 
 To untick, swap the pattern: `s/^- \[x\] \*\*(4)\. /- [ ] **\1. /`.
+
+## Post a review record
+
+Write the record to a file and post it as an ordinary PR comment. The first line is the marker, the second the heading.
+
+```bash
+gh pr view N --repo OWNER/REPO --json headRefOid --jq .headRefOid      # the commit for the marker
+gh pr comment N --repo OWNER/REPO --body-file record.md
+```
+
+To see which records a PR already has:
+
+```bash
+gh api repos/OWNER/REPO/issues/N/comments --paginate \
+  --jq '.[] | select(.body | startswith("<!-- review-record:")) | {created_at, marker: (.body | split("\n")[0])}'
+```

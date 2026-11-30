@@ -5848,3 +5848,453 @@ the same tags, even when only one package changed: the worker hands the
 specialist its environment, so a deployment that mixed versions could break
 without anything saying why. They are built for amd64 and arm64, because the
 first place most people run the pipeline is their own laptop.
+
+
+## Skills hold procedure; engagements hold facts (2026-11-30)
+
+**The observation.** On two engagements in October and November 2026, skills
+used on one product collected that product's facts. A skill for closing an
+epic, written for one product, accumulated real lessons over a month, each
+with the incident behind it. They sat beside that product's addresses,
+commands, test data and scripts, in one person's skill folder. The specialist,
+the developers and other teams never saw the lessons, and the skill could not
+be shared without rewriting it. A prompt for answering an API map as the
+architect was about four fifths procedure any team could use and one fifth
+facts about one system: which channels were retired, what could not be run in
+production, where one job scheduler's tasks lived. The fifth made the whole
+unusable elsewhere. In both cases the facts were true and useful. They were in
+the wrong place.
+
+**Rule.** A skill or agent definition in this repository says what has to be
+accomplished and how to go about it, and nothing that is true of only one
+system. The test for any sentence is: would this be true for another team's
+stack? A named technology may appear as an example, marked as one, when the
+sentence still holds with a different example in its place. The rule and what
+it keeps out are in `CONTRIBUTING.md`, "Skills hold procedure; engagements hold
+facts".
+
+**Where the facts go.** Each kind of fact has a home, which is the home of the
+role that owns the decision: the requirements document for what the product
+must do, the design evidence and the design issue's description for how it
+looks and behaves, and each surface's conventions file for how that surface is
+built, run, tested or changed. A skill reads a fact from its home, asks when it
+is not there, and offers to record the answer in that home. There is no
+separate document for technical facts that span surfaces: a fact about several
+surfaces is written into each one's conventions file. The specialist reads
+conventions files and the design issue and never a person's desktop skill, so
+a fact that matters to how code is written has to be where the specialist
+looks.
+
+**Why this is not "No Private References".** That rule keeps out anything that
+identifies a real team, client or person. A sentence can identify nobody and
+still be true of only one system. The two rules are stated separately for that
+reason.
+
+**Why it is not pattern-checked.** Whether a sentence is true of only one
+system is a judgment, and a pattern check would be wrong too often.
+`scripts/check-no-private-references.mjs` is unchanged, and the test is put to
+each line by the reviewer.
+
+**What it does not do.** It changes no existing skill or agent definition, and
+it does not tell a team what to put in a private fork, though the same test is
+a good one there.
+
+
+## The specialist reports Testing and Risk in the pull request body (2026-11-30)
+
+**The observation.** The specialist already said what it tested and what it
+could not. It said it in prose, worded differently each time, in its report on
+the tracker, while the reviewer was reading the pull request. On a services
+story on 2026-11-18 the report said twice, in two different sentences, that
+integration tests had been built and not run because the environment could not
+run them. On a web story the next day a different sentence said the flow-test
+suite had not been run. On 2026-11-06 the first full run of a flow suite on an
+epic branch gave 7 failures out of 91: the tests had been written without a
+running stack, each story's report had said so in its own words, and nothing on
+any pull request did. Asked in November 2026, the developers on one engagement
+said that at review they run the story's new tests and the existing ones they
+judge relevant. So what the specialist could not run is what a reviewer most
+needs to see, and it was the part hardest to find.
+
+**Rule.** After the acceptance-criteria trace, the pull request body always has
+two sections, under fixed headings, in this order.
+
+- **Testing.** *Ran*: each level of test, its scope (the tests the story added,
+  the surface's existing tests, or the full suite on the epic branch), and the
+  result as counts. *Not run*: every test the specialist wrote or changed and
+  did not execute, and every test level the conventions spec names that it
+  could not run, each with the reason. "Nothing" when there is none.
+- **Risk.** The specific things in its own diff a reviewer should look at
+  first, each naming the file or symbol: shared code changed, something another
+  surface depends on changed, stored data or its shape changed, existing
+  behaviour changed, an existing test modified or deleted, code changed that no
+  test it ran exercises. "Nothing identified" when none apply.
+
+A revision round corrects both sections when its changes move them. The
+completion report's Tests section carries the same facts as the Testing
+section, so the two cannot disagree. It replaces a Tests section that asked
+only for "what you wrote, and the result of running the surface's existing
+tests".
+
+**Why the pull request.** The definition already said it about revision rounds:
+the reviewer is reading the pull request, and an answer they never see is not
+an answer. The same holds for what was and was not tested.
+
+**Why facts and not a rating.** A list of facts points a reviewer at the diff.
+A rating does not, and it would be the specialist grading its own work. So
+there is no risk level, no coverage figure, no score, and no section on how to
+revert. The Risk section holds what the specialist can see and says so; a
+reviewer who knows the whole system will still catch things it cannot.
+
+**Why fixed headings.** A reviewer looks in the same place on every pull
+request, and a skill can read the sections without interpreting prose.
+
+**What did not change.** What the specialist is responsible for: it runs what
+it ran before, and only where and how it says so moved. The criteria trace and
+the rule that the specialist never ticks a box. The dispatch code, the runner
+and every skill. Nothing gates on these sections; they are read by a person.
+
+
+## The specialist reads how to restore from the conventions spec (2026-11-30)
+
+**The observation.** On 2026-11-30 the test from "Skills hold procedure;
+engagements hold facts" was applied for the first time, to
+`agents/specialist.md` and `skills/conventions-writing/SKILL.md`, read in full.
+Three sentences failed it. The specialist definition named `npm ci`,
+`poetry check --lock` and `dotnet restore --locked-mode` as the commands to
+run, which held only for the three package managers the sandbox carries: a
+specialist on any other stack got a rule and no way to apply it. It also named
+the trunk `main` in its branch-chain diagram and four rules, though no
+application code depends on that name. And `conventions-writing` opened with a
+test tool named as the thing a flow-test directory uses, without marking it as
+an example.
+
+**Rule.** The rule about lock files is unchanged: restore from the committed
+lock file, never resolve fresh, and report a missing lock file. How a surface
+restores now comes from its conventions spec, beside how its tests run. Where
+the spec is silent, the specialist uses its package manager's locked or frozen
+mode and reports the command it ran. The three commands stay as marked
+examples. Because one locked mode passes silently with no lock file, the
+specialist looks for the lock file itself rather than trusting a passing
+restore; which command behaves which way is recorded in
+`specialist-runner/README.md`, "Locked-mode restore", not in the definition.
+
+The trunk is referred to by role, "the trunk", with `main` as its usual name,
+in the specialist definition and in `docs/source/development-tier-dispatch.md`.
+The opening of `conventions-writing` names its test tool as an example.
+
+**What did not change.** `conventions-writing` asks the architect nothing new:
+whether it should ask how a surface restores is a question for its additions
+list. Its "Useful:" examples stay; they pass the test, though they lean toward
+one stack. The other agent definitions and skills were not reviewed here.
+
+
+## A story review leaves a record, and reviews current code (2026-11-30)
+
+**The observation.** Across two engagements in October and November 2026, 266
+story pull requests merged. 95 carry no review, approval or review comment of
+any kind; on one epic, 19 stories merged in about a day with none. Where
+revision rounds did run (75 pull requests, 89 rounds), only the submitted
+comments survive: what `review-story-pr` proposed and the reviewer dropped,
+and why, was gone when the session ended. So a careful review that found
+nothing could not be told from one that did not happen, a lesson a reviewer
+acted on once was not available the next time (one defect was found in review
+on 2026-11-05 and fixed again, silently, on 2026-11-17), and there was nothing
+to judge the skill itself against. Asked in November 2026, the developers on
+one engagement said that at review they run the story's new tests and the
+existing ones they judge relevant, and end-to-end tests when the skill
+happens to suggest them; what was chosen was not recorded. Separately, sibling
+stories kept merging into the epic branch while a story was in review, so a
+story branch fell behind, was reviewed against stale code, and spent one of
+its three rounds catching up.
+
+**Rule: the review record.** At three moments the skill posts one comment on
+the pull request: when a round is submitted (every finding, who raised it, the
+reviewer's decision and reason, and any choice between fixes), when a round
+comes back (each ask, the specialist's answer, and whether it was accepted),
+and when the story is accepted (the commit, CI, how each criterion was
+checked, the rounds used). Each starts with a marker line carrying its kind,
+round and commit, and uses fixed outcome words: five for a finding (Sent,
+Later round, Wrong, Intentional, Not worth a round) and three for an ask
+(Accepted, Carried to next round, Dropped). The skill writes each record from
+the conversation and posts it under an approval the reviewer already gives.
+The marker, headings and outcome words are a contract with whatever reads the
+records, and change only with it.
+
+**Rule: what was run.** With its findings the skill reports two facts, and
+both go in the record. What was run, by whom and with what result: it always
+names the tests worth running, the reviewer decides, and what they chose not
+to run is recorded with the reason; every result states its scope, who ran it
+and the commit; every run the reviewer makes gets a screenshot with the counts
+beside it as text. And whether any existing test was modified or deleted,
+worked out from the diff, not taken from the specialist's report. Anything
+less than every test passing needs the reviewer's reason before acceptance,
+and is carried forward to the close of the epic.
+
+**Rule: bring the branch up to date first.** Before the review, and again
+before planning each later round, the skill checks how far the story branch is
+behind its epic branch. If it is behind, it stops and proposes a merge of the
+epic branch into the story branch. Merge, never rebase: a rebase would rewrite
+the commits earlier reviews were anchored to, and the specialist verifies the
+branch chain against real history. A push does not start a revision round, so
+syncing costs nothing from the cap.
+
+**Why on the pull request.** It is where a review is read. The specialist
+definition already says to reply where you were asked, and a record in the
+tracker would be one more place to look.
+
+**What did not change.** The reviewer's work, except being asked for a reason
+when one is missing. The skill still posts nothing without approval and never
+submits a review, approves, merges or moves a status. No change to the
+dispatch code, the specialist or the revision-round trigger. No code measures:
+no coverage, duplication or other score. Nothing reads the records yet.
+
+## An epic close leaves evidence, and what it taught (2026-11-30)
+
+**The observation.** The framework had no skill for closing an epic;
+`docs/source/engagement-readiness.md` described it as a human procedure, and
+on two engagements in October and November 2026 each team improvised. The
+check worked and its evidence was lost: on one engagement it ran with a skill
+written for that one product, and of four epics closed there in November none
+has the evidence of its check on the epic's thread; on the other, a close
+mapped all 27 lines to named tests and ticked them, and that table existed
+only in the session. One epic closed with a line of its coverage checklist
+unticked and nothing saying why. Lessons were learned and not kept: on one
+engagement four conventions files went from 185, 163, 74 and 95 lines to 187,
+163, 74 and 95 across about 110 stories, while across both about 35 of 200
+reviewer comments said existing code had been copied instead of reused, in
+nearly every epic. The lessons that were kept sat in one person's
+product-specific skill, beside addresses, commands and test data, where the
+specialist, the developers and other teams never saw them. And the developers
+on one engagement said that at story review they run the story's new tests and
+the existing ones they judge relevant, not the full suite, so the close is the
+first time everything runs together.
+
+**Rule: `desktop-skills/epic-close` is the architect's.** It knows what is
+being proven (the definition of done, the coverage checklist, recorded
+decisions, and each story's review record, including every test accepted as
+failing at story level), proves that what is running is the epic branch's
+head, agrees a plan before testing, shows each line by observation or by a
+named test that was read and seen to pass, runs the suites in full, and
+reports by line: holds, fails, conflict, or another role's. It holds no
+command, address, tool or product name; it reads how from the surface registry
+and each surface's `CONVENTIONS.md`, asks where they are silent, and offers to
+record the answer there.
+
+**Rule: the evidence stands alone.** When the architect accepts the report,
+it is posted on the epic as one comment starting
+`<!-- epic-close:v1 kind=evidence commit=<sha> -->`: a row per line, each
+full-suite run with its scope, who ran it and the commit, how each test
+accepted as failing at story level was settled, and every existing test
+modified or deleted during the epic. A coverage line is ticked only when the
+architect names it; one left unticked has its reason in that comment. A check
+that finds nothing still leaves the comment, because a clean close with no
+record cannot be told from a close nobody checked.
+
+**Rule: a lesson goes to the home of whoever owns the decision.** After the
+evidence, the skill reads the review records, the specialist's reports,
+stories added after decomposition, changes on the epic branch after its last
+story merged, and the check itself, plus the lessons records on the project's
+recent epics. It sorts each problem by cause before proposing anything: a
+failure of tooling is not fixed by a rule for the specialist, and a rule that
+exists and did not work is not fixed by writing it again. A few lessons, not
+thirty, each with its surface, frequency, cause, home and proposed change. A
+surface's lesson goes to its `CONVENTIONS.md` (one proposal per surface, no
+cross-surface document); one about how the product behaves goes to the
+project's design issue as a comment and binds nobody until the designer writes
+it into the description; one that needs a check built becomes a story; one
+true for any team becomes an issue on the framework. The architect's answers
+are posted as a second comment, `<!-- epic-close:v1 kind=lessons -->`.
+
+**Why one skill, not two.** The lessons step is part of the close because a
+step that depends on someone remembering to run it is the thing this removes.
+It never holds up the merge.
+
+**What did not change.** The procedure in `engagement-readiness.md` section 6,
+how an epic is merged, and who signs. Nothing is ticked, fixed, committed,
+pushed, merged, posted or deleted without the architect saying so. No code
+measures. No change to any agent definition, the application, or
+`conventions-writing`. The markers and headings are a contract with whatever
+reads them, and change only with it.
+
+## Answering an API map has a fixed meaning for "ready" (2026-11-30)
+
+**The observation.** When the Specification agent posts an API map, the
+architect and the designer each have rows to answer, and the framework gave
+them no skill for it: `api-map-writing` says the rows are walked one at a time
+with a candidate answer for each, and stops there. Each person wrote their own
+prompt. In two architect sessions on one engagement, on 20 November and 20 to
+24 November 2026, about half the rows were settled from code without the
+architect being asked, and the open rows were put as plain questions with
+options and a recommendation the architect could answer in a few words. That
+worked. What did not: the architect had to keep asking whether the work was
+complete, and each time it was not. Verification after "everything verified by
+fact or code, no assumptions" overturned four things already stated as fact;
+asking again produced six more; in the second session the question was asked
+three times. An independent review, by reviewers given the reply and the code
+but not the working notes, found six decisions the reply had not covered, one
+of which would have left a deleted customer's payment still being charged. It
+ran only because the architect asked why things kept being found. Asked why,
+the session said it had checked in pieces and never as a whole. Four rows were
+repeated from the map without tracing the code. One question was decided four
+times in an hour as the architect's limits arrived after the options had been
+laid out. The size of the change, six definition-of-done lines reworded, one
+removed and four services changed against an expectation of "quite easy", was
+stated only after the architect said they were not comfortable. And the
+architect does not read the finished reply; they approve on the session's word
+that it is ready, and that word had no fixed meaning.
+
+**Rule: `desktop-skills/architect-answers` and `designer-answers`.** One for
+each role, with the same outline. Each keeps what worked: settle from the
+evidence what the evidence settles, and bring the rest one at a time as plain
+questions with options and a recommendation. Each adds what the sessions
+showed was missing. The architect's asks two things before proposing any
+option (how big the architect expects the epic to be, and what they do not
+want touched), says what the epic is before the first row, puts each open row
+in a fixed short shape in plain words with the row number only in brackets,
+and after every decision says what it changes elsewhere, or "nothing else
+changes". The designer's checks every row in the design evidence itself,
+treats an inferred row as always the designer's to confirm, and proposes
+wording the evidence does not give, labelled as proposed.
+
+**Rule: every claim is tracked by how it is known.** Read, run, said, from the
+map, or inferred for the architect; seen, said, from the map, or proposed for
+the designer. A row is settled without the person only on read or run (seen,
+for the designer), because nobody else looks at those rows.
+
+**Rule: "ready" is a gate with conditions.** The skill states readiness
+unprompted, or says what is open, and may say a reply is ready only when every
+claim is read, run or said, every decision is in the person's words, everything
+found has been put to them, and an independent review has run with each
+finding fixed or decided. The review is split across a few reviewers who have
+not seen the notes, because one reviewer on a whole reply stalled twice and
+three smaller ones finished. Where the session cannot start reviewers, the
+skill says the reply was not independently reviewed, each time it would
+otherwise say ready. The architect approves on a short statement that sets
+what they expected beside what the reply changes.
+
+**Why constraints before options, and consequences at the decision.** Options
+built without the architect's limits were rebuilt each time a limit arrived,
+and consequences found at the end arrived as a batch that reopened decisions
+already made.
+
+**What did not change.** The limit between the roles: neither skill answers
+the other's rows or contradicts the other's approved answer, and neither has a
+path for one role answering for the other. Nothing is posted, edited or
+recorded without the person's approval. A standing rule about a surface goes to
+its `CONVENTIONS.md` when the architect accepts the offer; `conventions-writing`
+is unchanged. No change to the Specification agent, `api-map-writing`, or the
+application.
+
+## The review skill is graded against past review records (2026-11-30)
+
+**The observation.** `review-story-pr` is changed by editing its words, and
+there was no way to tell whether an edit made its reviews better or worse; the
+only test was the next real story, on a team relying on it. Across 266 merged
+story pull requests on two engagements in October and November 2026,
+reviewers sent back 89 rounds and left about 200 inline comments, and none of
+it could check the skill, because nothing recorded which of its findings the
+reviewer kept and which they rejected. The skill's text was revised several
+times in November 2026, each revision reasoned from conversation and none
+tested against a past review. About 35 of those 200 comments were the same
+finding, that existing code had been copied instead of reused, and whether a
+given wording of the skill catches it reliably is exactly what nobody could
+answer. The review record (above) now says, for each finding, who raised it
+and what the reviewer decided.
+
+**Rule: `desktop-skills/review-eval` is for whoever maintains a deployment.**
+It is run after `review-story-pr` changes and before the change is rolled out.
+One run grades one version, against a list of past pull requests with a
+round 1 record. Sent and Later round are findings the skill should raise;
+Wrong and Intentional are findings it should stay quiet on; Not worth a round
+is not scored. Both halves are needed, because a skill that raises everything
+would find every sent finding and be useless.
+
+**Rule: the replay must not see the answers.** A finished pull request holds
+the review, the replies and the fixes. So each replay is given only the story
+as it stood when round 1 was submitted, the pull request body with every box
+unticked, and the diff and conventions at the record's commit, and runs in a
+fresh subagent that is not told the pull request and cannot read it. Where the
+session cannot start such a subagent, the skill stops: a replay in the same
+conversation would see the record.
+
+**Rule: three replays per case.** One review run does not repeat exactly, so
+without repeats a difference between two reports could be noise. A finding is
+Found, Unsteady or Missed by how many of the three raised it; Unsteady findings
+usually mark an instruction the skill states vaguely. Findings the record does
+not hold are listed and not scored, because the record cannot say whether they
+are noise or something nobody saw.
+
+**Rule: one report, in a fixed shape, with no pass mark.** A run before a
+change and a run after it are read side by side, and compared only when they
+used the same cases. Whether to roll the change out is the maintainer's
+decision.
+
+**Why a skill and not a script.** Deciding that two differently worded findings
+are the same finding is a reading task.
+
+**What did not change.** The framework ships no cases: a case is a link to a
+team's pull request, and the case list and reports stay with the maintainer,
+outside this repository. Round 1 only, since later rounds depend on what the
+specialist did in between. Read only. No change to `review-story-pr`, any
+agent definition or the application.
+
+## Conventions files record how far they are reconciled with the skill (2026-11-30)
+
+**The observation.** `conventions-writing` improves over time, and a
+conventions file written before an improvement never receives it: nothing
+compared the two. On one engagement in October and November 2026, four
+conventions files went from 185, 163, 74 and 95 lines to 187, 163, 74 and 95
+across about 110 stories. The skill's own "Keeping it current" loop relies on
+someone noticing the same assumption twice in specialists' reports; nobody was
+assigned to notice, and nobody did. And other parts of the framework now read
+facts from conventions files (how a surface is run and checked at an epic's
+close, how willing the architect is to change it), each useless on a file
+written before the skill asked for it.
+
+**Rule: the skill keeps a dated list of its own additions.** A last section,
+`## Additions`, with one entry under `### Entries` each time the skill gains
+something a conventions file should now answer. It starts empty, so no
+existing file is behind on the day it ships. Rewording that asks nothing new
+is not an addition, and a past entry is never edited or removed, because
+footers in teams' repositories refer to it by date.
+
+**Rule: every conventions file says how far it is reconciled.** The skill ends
+every file it writes with a `## Reconciled with conventions-writing` footer:
+`Through`, the date of the newest addition the file has been taken through,
+and `Declined`, each addition the architect chose not to answer, with the
+reason. A decline with no reason is not recorded. An addition is outstanding
+when it is dated after `Through` and not declined; a file with no footer is
+reconciled through nothing. Run on an existing file, the skill asks about the
+outstanding additions and only those, then updates the footer.
+
+**Rule: Specification warns and Decompose blocks.** Specification, reading each
+surface the epic touches, says once in the epic's thread which additions are
+outstanding and that decomposition will wait, and carries on with no label and
+nothing held. Decompose treats an outstanding addition on a surface it will
+assign stories to as a readiness gap, as it already does a missing
+conventions spec: it names the surface and the additions, says running the
+skill clears it, and waits, re-reading the footer rather than taking the
+thread's word that it is done. A surface the epic does not need is never
+checked.
+
+**Why a block, not a suggestion.** The value of an addition is in the files
+that predate it. If catching up is optional, those are the files that never
+catch up. Decomposition is the place, because it is the architect's own gate,
+the last before work is cut into stories, and already blocks on a missing
+spec for the same reason; Specification's notice gives the architect the
+length of the specification to act, so the block is rarely the first they hear
+of it. Declining is always allowed, with a reason: the block is on leaving an
+addition unanswered, not on disagreeing with it.
+
+**Why the whole skill is attached.** Both lanes load `conventions-writing` in
+full, rather than the list living in a file of its own beside it. One file to
+maintain, and the list stays with the questions it describes. Each agent
+definition says it loads the skill for the list only, and that the interview
+is the architect's and never the agent's.
+
+**What did not change.** Agents never write a conventions file or its footer;
+the architect does, through the skill. The check compares dates and a list and
+does not judge content. Dispatch, the specialist and every developer-facing
+skill ignore the footer, and a story already decomposed is never held by it.
+No new label or status.

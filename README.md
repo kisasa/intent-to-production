@@ -47,7 +47,8 @@ mechanical half of review already and the rest is judgment.
    behind each line.
 5. **Development.** A developer moves a story to In Progress. The app cuts
    the branch and dispatches a specialist into a sandbox; the specialist
-   opens a pull request carrying its acceptance-criteria trace; the developer
+   opens a pull request carrying its acceptance-criteria trace, what it tested
+   and could not, and where a reviewer should look first; the developer
    who moved the story reviews it against that list. A "request changes"
    review sends the specialist back around on the same PR — up to three
    rounds, on a tighter turn budget, replying in the thread it was asked in.
@@ -67,8 +68,8 @@ them, is in the design ledger.
 | `docs/design-ledger.md` | The design record: every rule, the observation that forced it, and what it superseded. Read this before proposing a change. |
 | `docs/engagement-readiness.pdf` | What has to be true before a new engagement's first requirements document enters the pipeline, and the procedures humans run by hand. |
 | `agents/` | The four agent definitions — Intake, Specification, Decompose, and the one generic Specialist. Invariant; teams use them as-is. |
-| `skills/` | Team-forked templates the agents load: what a well-formed requirements doc, epic, API map, and story look like, the house prose standard, and the architect's conventions interview. |
-| `desktop-skills/` | Skills a developer runs in their own Claude session for work that enters outside the normal path — an ad-hoc story or epic. |
+| `skills/` | Team-forked templates the agents load: what a well-formed requirements doc, epic, API map, and story look like, the house prose standard, and the architect's conventions interview. For which skills a person runs, by role, see `desktop-skills/README.md`. Before changing one, read "Skills hold procedure; engagements hold facts" in `CONTRIBUTING.md`. |
+| `desktop-skills/` | Skills a person runs in their own Claude session, listed by role — answering an epic's API map, creating an ad-hoc story or epic, reviewing a specialist's pull request, and closing an epic, plus grading the review skill for whoever maintains a deployment. Its README lists every person-run skill for each role, including the two that live in `skills/`. |
 | `webhook-listener/` | The app that receives tracker webhooks, routes on labels and status, and wakes the shaping agents. |
 | `dispatch-worker/` | The Temporal worker that turns a story's status move into a specialist run: dependency check, branch, container launch, PR watch. |
 | `specialist-runner/` | The program each specialist container runs — a Claude Agent SDK session against a cloned surface repo. |
@@ -76,7 +77,7 @@ them, is in the design ledger.
 | `docs/local-development.pdf` | Bringing the whole thing up locally. |
 | `docs/development-tier-dispatch.pdf` | The manual fallback for dispatching a specialist without the app. |
 | `docs/source/` | The Markdown the PDFs above are rendered from — edit here, then run `scripts/build-docs-pdf.py`. |
-| `CONTRIBUTING.md` | The checks that must pass, and the rule that nothing here references a private artifact. |
+| `CONTRIBUTING.md` | The checks that must pass, the rule that nothing here references a private artifact, and the rule that a skill or agent definition holds procedure and never one system's facts. |
 
 ## Get started
 

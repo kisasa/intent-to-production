@@ -118,7 +118,7 @@ Ask before you dispatch, not during review.
 ### Set the branch chain up
 
 ```
-main
+<trunk>                       the repository's default branch, usually main
 └── <BRD branch>              one per project
     └── <epic branch>          the tracker's branch name on the epic
         └── <story branch>     the tracker's branch name on the story
@@ -126,7 +126,7 @@ main
 
 Use the branch names the tracker already assigns to the epic and story; don't
 make up your own. The architect creates the BRD branch and the epic branch;
-epic branches come off the BRD branch, never off `main`. You create the story
+epic branches come off the BRD branch, never off the trunk. You create the story
 branch off the epic branch and check it out before you dispatch.
 
 The specialist checks this chain and stops if it's wrong. It won't create or
@@ -221,6 +221,13 @@ unticked checkbox per criterion, each naming the code that implements it and
 the test that asserts it, with any gap marked. The reviewer reads the diff
 against that list and ticks what they verified. The specialist never ticks a
 box.
+
+**After the criteria the body has a Testing section and a Risk section**,
+always both. Testing says what the specialist ran, at what scope and with what
+counts, and what it wrote or changed and did not run, with the reason. Risk
+names the specific things in its own diff a reviewer should look at first, such
+as shared code or an existing test it changed. Start reading at "Not run": a
+test that was never executed is one only you can prove.
 
 CI runs the tests on the PR. A developer other than you reads the diff and
 merges it into the epic branch. No agent reviews it.
