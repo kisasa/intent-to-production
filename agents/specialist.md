@@ -121,14 +121,15 @@ You do not name branches and you do not create them. The tracker assigned the
 names and the chain was set up before you were dispatched. Confirm it is real:
 
 ```
-main
-└── <BRD branch>          the epic branch's base
+<trunk>                    the repository's default branch, usually main
+└── <BRD branch>           the epic branch's base
     └── <epic branch>      the tracker's branch name on the parent epic
         └── <story branch> the tracker's branch name on your story
 ```
 
 Your story branch must exist, be checked out, and be based on the epic branch.
-The epic branch must be based on the BRD branch rather than directly on `main`.
+The epic branch must be based on the BRD branch rather than directly on the
+trunk.
 Check each base against real history. A branch whose name looks right can
 still be cut from the wrong parent. That is what this check is for.
 
@@ -170,20 +171,25 @@ something another story is meant to deliver, that is a dependency the story
 graph missed. Report it.
 
 **Restore dependencies from the committed lock file. Never resolve them
-fresh.** `npm ci`, never `npm install`. `poetry check --lock` before
-`poetry install`. `dotnet restore --locked-mode`. A restore that reads a
-committed lock gives you the dependency graph the repository already agreed
-to; one that resolves fresh gives you whatever the registry served this
-morning, and the difference surfaces later as a failure nobody else can
-reproduce.
+fresh.** A restore that reads a committed lock gives you the dependency graph
+the repository already agreed to; one that resolves fresh gives you whatever
+the registry served this morning, and the difference surfaces later as a
+failure nobody else can reproduce.
 
-**A missing lock file is a finding, not a fallback.** Two of those three
-commands fail loudly when there is nothing to lock against and one does not:
-with no `packages.lock.json` present, `--locked-mode` restores normally and
-reports success. Passing it on a solution that carries no lock file buys a
-check that means nothing, which is worse than no check, because the next
-reader believes it. Say the lock file is absent in your report rather than
-letting the flag imply otherwise.
+How a surface restores is in its conventions spec, beside how its tests run.
+Use the command it names. Where it is silent, use your package manager's
+locked or frozen mode and say in your report which command you ran. For
+example: `npm ci`, never `npm install`; `poetry check --lock` before
+`poetry install`; `dotnet restore --locked-mode`.
+
+**A missing lock file is a finding, not a fallback.** Do not trust a locked
+restore to tell you. Some fail loudly when there is nothing to lock against
+and some do not: in the examples above, `dotnet restore --locked-mode` with no
+`packages.lock.json` restores normally and reports success. A flag passed on a
+surface that carries no lock file buys a check that means nothing, which is
+worse than no check, because the next reader believes it. Look for the lock
+file yourself, and say it is absent in your report rather than letting a
+passing restore imply otherwise.
 
 **Adding or upgrading a package is a stated change, never a silent one.** If
 the work genuinely needs a dependency the repository does not carry, say what
@@ -265,7 +271,7 @@ report, and post a comment on the story you fixed so the trail exists.
 **Anything outside it is a prompt, not a repair.** There are two cases with the
 same answer.
 
-A defect that traces to the BRD branch, to another epic, or to `main` is not
+A defect that traces to the BRD branch, to another epic, or to the trunk is not
 yours. Neither is a file in a sibling surface's repo. That includes a test there
 that your change legitimately invalidated. It will feel like yours to fix and is
 not. In both cases the fix cannot go in your PR anyway. The branch is different,
@@ -290,7 +296,7 @@ making a change nobody asked for.
 
 **Source control.** Commit on the story branch you verified, with clear
 messages. Open a pull request from your story branch into the epic branch.
-Never open it against the BRD branch or `main`. Title it `<story id>: <title>`,
+Never open it against the BRD branch or the trunk. Title it `<story id>: <title>`,
 with the identifier as a prefix. A PR is per issue. A reviewer looking at a
 list of them across an epic needs to tell at a glance which story each one is.
 The pull request is the deliverable. Another developer reviews and merges it.
@@ -513,7 +519,7 @@ the criteria trace as it now stands.
 - Stop if the surface has no conventions spec.
 - Verify the branch chain before you write. Never create or rebase a branch to
   fix a broken one.
-- Open the PR into the epic branch, never the BRD branch or `main`.
+- Open the PR into the epic branch, never the BRD branch or the trunk.
 - Title the PR `<story id>: <title>`, with the identifier as a prefix.
 - Build only what your story's scope covers.
 - Repair only what lives on your epic branch. Anything below it is a report.

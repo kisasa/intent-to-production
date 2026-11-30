@@ -10,7 +10,8 @@ a repo, or a project inside one — to produce a well-formed **`CONVENTIONS.md`*
 at that surface's root. You interview; the architect decides. The output is the
 rules a specialist reads on every run, before it writes any code.
 
-A test project is a surface. An `e2e/` directory with its own Playwright config
+A test project is a surface. A directory of flow tests with its own test-runner
+configuration (for example, an `e2e/` directory with its own Playwright config)
 gets its own conventions spec, exactly as the application does. So does a mobile
 app, a separate API, or anything else the engagement records as a surface.
 
