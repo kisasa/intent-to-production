@@ -118,7 +118,7 @@ Ask before you dispatch, not during review.
 ### Set the branch chain up
 
 ```
-main
+<trunk>                       the repository's default branch, usually main
 └── <BRD branch>              one per project
     └── <epic branch>          the tracker's branch name on the epic
         └── <story branch>     the tracker's branch name on the story
@@ -126,7 +126,7 @@ main
 
 Use the branch names the tracker already assigns to the epic and story; don't
 make up your own. The architect creates the BRD branch and the epic branch;
-epic branches come off the BRD branch, never off `main`. You create the story
+epic branches come off the BRD branch, never off the trunk. You create the story
 branch off the epic branch and check it out before you dispatch.
 
 The specialist checks this chain and stops if it's wrong. It won't create or

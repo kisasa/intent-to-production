@@ -5953,3 +5953,37 @@ request, and a skill can read the sections without interpreting prose.
 it ran before, and only where and how it says so moved. The criteria trace and
 the rule that the specialist never ticks a box. The dispatch code, the runner
 and every skill. Nothing gates on these sections; they are read by a person.
+
+
+## The specialist reads how to restore from the conventions spec (2026-11-30)
+
+**The observation.** On 2026-11-30 the test from "Skills hold procedure;
+engagements hold facts" was applied for the first time, to
+`agents/specialist.md` and `skills/conventions-writing/SKILL.md`, read in full.
+Three sentences failed it. The specialist definition named `npm ci`,
+`poetry check --lock` and `dotnet restore --locked-mode` as the commands to
+run, which held only for the three package managers the sandbox carries: a
+specialist on any other stack got a rule and no way to apply it. It also named
+the trunk `main` in its branch-chain diagram and four rules, though no
+application code depends on that name. And `conventions-writing` opened with a
+test tool named as the thing a flow-test directory uses, without marking it as
+an example.
+
+**Rule.** The rule about lock files is unchanged: restore from the committed
+lock file, never resolve fresh, and report a missing lock file. How a surface
+restores now comes from its conventions spec, beside how its tests run. Where
+the spec is silent, the specialist uses its package manager's locked or frozen
+mode and reports the command it ran. The three commands stay as marked
+examples. Because one locked mode passes silently with no lock file, the
+specialist looks for the lock file itself rather than trusting a passing
+restore; which command behaves which way is recorded in
+`specialist-runner/README.md`, "Locked-mode restore", not in the definition.
+
+The trunk is referred to by role, "the trunk", with `main` as its usual name,
+in the specialist definition and in `docs/source/development-tier-dispatch.md`.
+The opening of `conventions-writing` names its test tool as an example.
+
+**What did not change.** `conventions-writing` asks the architect nothing new:
+whether it should ask how a surface restores is a question for its additions
+list. Its "Useful:" examples stay; they pass the test, though they lean toward
+one stack. The other agent definitions and skills were not reviewed here.
