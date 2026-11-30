@@ -6185,3 +6185,56 @@ recorded without the person's approval. A standing rule about a surface goes to
 its `CONVENTIONS.md` when the architect accepts the offer; `conventions-writing`
 is unchanged. No change to the Specification agent, `api-map-writing`, or the
 application.
+
+## The review skill is graded against past review records (2026-11-30)
+
+**The observation.** `review-story-pr` is changed by editing its words, and
+there was no way to tell whether an edit made its reviews better or worse; the
+only test was the next real story, on a team relying on it. Across 266 merged
+story pull requests on two engagements in October and November 2026,
+reviewers sent back 89 rounds and left about 200 inline comments, and none of
+it could check the skill, because nothing recorded which of its findings the
+reviewer kept and which they rejected. The skill's text was revised several
+times in November 2026, each revision reasoned from conversation and none
+tested against a past review. About 35 of those 200 comments were the same
+finding, that existing code had been copied instead of reused, and whether a
+given wording of the skill catches it reliably is exactly what nobody could
+answer. The review record (above) now says, for each finding, who raised it
+and what the reviewer decided.
+
+**Rule: `desktop-skills/review-eval` is for whoever maintains a deployment.**
+It is run after `review-story-pr` changes and before the change is rolled out.
+One run grades one version, against a list of past pull requests with a
+round 1 record. Sent and Later round are findings the skill should raise;
+Wrong and Intentional are findings it should stay quiet on; Not worth a round
+is not scored. Both halves are needed, because a skill that raises everything
+would find every sent finding and be useless.
+
+**Rule: the replay must not see the answers.** A finished pull request holds
+the review, the replies and the fixes. So each replay is given only the story
+as it stood when round 1 was submitted, the pull request body with every box
+unticked, and the diff and conventions at the record's commit, and runs in a
+fresh subagent that is not told the pull request and cannot read it. Where the
+session cannot start such a subagent, the skill stops: a replay in the same
+conversation would see the record.
+
+**Rule: three replays per case.** One review run does not repeat exactly, so
+without repeats a difference between two reports could be noise. A finding is
+Found, Unsteady or Missed by how many of the three raised it; Unsteady findings
+usually mark an instruction the skill states vaguely. Findings the record does
+not hold are listed and not scored, because the record cannot say whether they
+are noise or something nobody saw.
+
+**Rule: one report, in a fixed shape, with no pass mark.** A run before a
+change and a run after it are read side by side, and compared only when they
+used the same cases. Whether to roll the change out is the maintainer's
+decision.
+
+**Why a skill and not a script.** Deciding that two differently worded findings
+are the same finding is a reading task.
+
+**What did not change.** The framework ships no cases: a case is a link to a
+team's pull request, and the case list and reports stay with the maintainer,
+outside this repository. Round 1 only, since later rounds depend on what the
+specialist did in between. Read only. No change to `review-story-pr`, any
+agent definition or the application.

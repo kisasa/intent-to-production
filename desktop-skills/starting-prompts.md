@@ -179,6 +179,28 @@ The same skill and starting prompt as under [Architect](#architect).
 
 ---
 
+## Maintaining a deployment
+
+### `review-eval`
+
+> **What it does:** grades `review-story-pr` against past pull requests. It
+> replays the review on the code as it stood when a person reviewed it, and
+> compares what the skill finds now with what that reviewer decided then. It
+> writes one report: what the skill found, what it missed, what it finds only
+> some of the time, and what it raises that the reviewer had rejected.
+>
+> **When to use it:** you maintain a deployment of the pipeline,
+> `review-story-pr` has changed, and you have not yet rolled the change out.
+> Run it on the old version and on the new one and compare the two reports.
+>
+> **When not to:** you are reviewing a story. Use `review-story-pr`.
+
+**Sample opening message:**
+
+> Run the review eval on the skill in `<folder>`. The cases are in `<file>`.
+
+---
+
 ## Note for whoever's rolling these out
 
 The two creation skills ask one question at a time and show a full draft
@@ -186,7 +208,8 @@ before creating anything in Linear — nothing gets written without an
 explicit "yes, create this." `review-story-pr` likewise shows every review
 draft first, leaves the submit to you, and asks before it resolves a thread
 or ticks a box. `architect-answers`, `designer-answers` and `epic-close` post
-nothing on the tracker without the person's approval, each post its own. If
+nothing on the tracker without the person's approval, each post its own.
+`review-eval` posts nothing at all; its only output is the report file. If
 any skill starts fabricating an answer it should have asked about instead (a
 surface, a repo, who's affected), that's a bug
 in the skill, not something to route around by hand — flag it back to
