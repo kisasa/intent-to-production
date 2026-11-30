@@ -1,47 +1,73 @@
 # Desktop skills
 
-Three skills for a **developer's own Claude Desktop**, not for the automated
-pipeline. Different audience and different distribution than `skills/`:
+The skills a **person runs in their own Claude session**, listed by the role
+that runs them. Find your role, and every skill you need is under it — whether
+it lives in this directory or in `skills/`.
+
+Roles appear in a fixed order: product manager, designer, architect,
+developer, then the person maintaining a deployment. A role is listed once it
+has a skill; a skill used by two roles appears under both.
+
+## Product manager
+
+- [`business-requirements-writing`](../skills/business-requirements-writing/SKILL.md)
+  (in `skills/`) — turning raw evidence into a business-requirements document
+  and placing it into the pipeline as a tracker project.
+
+## Architect
+
+- [`conventions-writing`](../skills/conventions-writing/SKILL.md) (in
+  `skills/`) — writing or extending a surface's `CONVENTIONS.md`, before the
+  surface's first story is dispatched.
+- [`ad-hoc-epic-creation`](ad-hoc-epic-creation/SKILL.md) — setting up an
+  epic for new work or a bug with no BRD behind it.
+
+## Developer
+
+- [`review-story-pr`](review-story-pr/SKILL.md) — reviewing a story's PR in
+  revision rounds, then recording acceptance by resolving threads and ticking
+  the criteria trace in the PR body.
+- [`ad-hoc-story-creation`](ad-hoc-story-creation/SKILL.md) — filing a story
+  for a blocker found mid-work, under a real epic, that no existing story
+  covers.
+- [`ad-hoc-epic-creation`](ad-hoc-epic-creation/SKILL.md) — setting up an
+  epic for new work or a bug with no BRD behind it.
+
+## How these differ from `skills/`
+
+The split between the two directories is about how a skill is loaded, not who
+uses it:
 
 - `skills/` is the framework's own skill set. Most of it is code-consumed:
   `webhook-listener` attaches skills to the shaping agents it runs
   (Intake, Specification, Decompose), and `specialist-runner` loads
   `story-contract`, `epic-writing` and `tracker-writing` into every
-  specialist run. Two are run by a person in their own session:
-  `business-requirements-writing` (the PM) and `conventions-writing` (the
-  architect).
+  specialist run. Two are run by a person in their own session and are
+  listed above under their roles: `business-requirements-writing` and
+  `conventions-writing`. They stay in `skills/` because the application and
+  the published images read that folder.
 - `desktop-skills/` is uploaded through Claude's own org skill-sharing
-  feature so every developer's Claude Desktop can load it, and used
+  feature so each person's Claude Desktop can load it, and used
   conversationally by a human with the Linear MCP connector attached.
 
-Two of them do, by conversation, the same shaping judgment
+## Each skill's source of truth
+
+The two creation skills do, by conversation, the same shaping judgment
 Intake/Specification/Decompose apply automatically — for the two cases
-where a human is creating work outside that automated flow:
+where a human is creating work outside that automated flow. Each points back
+at its contract in `skills/` — `skills/story-contract/SKILL.md` for a story,
+`skills/epic-writing/SKILL.md` for an epic — as the actual source of truth
+for what a well-formed one contains, and summarizes that contract rather than
+re-defining it — if the two ever disagree, the `skills/` file wins.
 
-- [`ad-hoc-story-creation/SKILL.md`](ad-hoc-story-creation/SKILL.md) — a
-  blocker found mid-work, under a real epic, that no existing story covers.
-- [`ad-hoc-epic-creation/SKILL.md`](ad-hoc-epic-creation/SKILL.md) — new
-  work or a bug with no BRD behind it.
-
-Each points back at its contract in `skills/` —
-`skills/story-contract/SKILL.md` for a story, `skills/epic-writing/SKILL.md`
-for an epic — as the actual source of truth for what a well-formed one
-contains, and summarizes that contract rather than re-defining it — if the
-two ever disagree, the `skills/` file wins.
-
-The third works on the other end of the flow: accepting what a specialist
-built.
-
-- [`review-story-pr/SKILL.md`](review-story-pr/SKILL.md) — reviewing a
-  story's PR in revision rounds, then recording acceptance by resolving
-  threads and ticking the criteria trace in the PR body.
-
-Its sources of truth are `agents/specialist.md` ("A revision round") for
-how the specialist answers a review, and `dispatch-worker/README.md`
-("Revision rounds") with `REVISION_ROUND_CAP` and `REVISION_MAX_TURNS` in
-`dispatch-worker/src/workflows/dispatch-story-workflow.ts` for the round
-cap and budget. It also needs GitHub: a GitHub connector where one is
-attached, otherwise an authenticated `gh` CLI.
+`review-story-pr` works on the other end of the flow: accepting what a
+specialist built. Its sources of truth are `agents/specialist.md` ("A
+revision round") for how the specialist answers a review, and
+`dispatch-worker/README.md` ("Revision rounds") with `REVISION_ROUND_CAP` and
+`REVISION_MAX_TURNS` in
+`dispatch-worker/src/workflows/dispatch-story-workflow.ts` for the round cap
+and budget. It also needs GitHub: a GitHub connector where one is attached,
+otherwise an authenticated `gh` CLI.
 
 **Nothing here is enforced by the pipeline's own code.** What is
 code-enforced (the `surface:<name>` label, the surface registry documents,
@@ -52,10 +78,10 @@ matching pass.
 
 ## Distributing these
 
-Claude's org skill-sharing feature is how these reach every developer —
+Claude's org skill-sharing feature is how these reach each person —
 there is no MCP tool that manages it, so keep this directory as the source
 of truth and re-upload after any edit rather than editing the uploaded copy
 directly.
 
 See [`starting-prompts.md`](starting-prompts.md) for the message to send
-developers along with each skill.
+each person along with their skills, in the same role order.

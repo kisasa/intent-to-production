@@ -1,34 +1,26 @@
 # Starting prompts
 
-What to send developers alongside each skill — one blurb explaining what it
-does and when to use it, one sample opening message to kick it off.
+What to send each person alongside their skills — one blurb explaining what a
+skill does and when to use it, one sample opening message to kick it off.
+The roles are in the same order as [`README.md`](README.md).
 
 ---
 
-## `ad-hoc-story-creation`
+## Product manager
 
-> **What it does:** walks you through filing a properly-shaped story under
-> an epic that already exists, for work you found mid-task that no existing
-> story covers — a blocker, a gap, something the decomposition missed. It
-> asks you questions one at a time (with suggested answers where it can
-> look them up) instead of handing you a blank form, and it makes sure the
-> new issue's parent is set correctly so dispatch doesn't silently target
-> the wrong branch.
->
-> **When to use it:** you're mid-story, you hit something that blocks you,
-> and there's no existing story that covers it.
->
-> **When not to:** the work has nothing to do with the epic you're in — use
-> `ad-hoc-epic-creation` instead.
-
-**Sample opening message:**
-
-> I'm working on PROJ-XXX and found a blocker that isn't covered by any
-> existing story — help me file it as a new story under the epic.
+`business-requirements-writing` lives in `skills/` and has no starting
+prompt here. `docs/source/engagement-readiness.md`, "The requirements
+session", describes the session it is run in.
 
 ---
 
-## `ad-hoc-epic-creation`
+## Architect
+
+`conventions-writing` lives in `skills/` and has no starting prompt here.
+`docs/source/engagement-readiness.md` says when a surface needs its
+`CONVENTIONS.md` written.
+
+### `ad-hoc-epic-creation`
 
 > **What it does:** walks you through setting up a standalone epic for work
 > that isn't tied to any BRD — a bug, a small standalone request, whatever
@@ -51,7 +43,9 @@ does and when to use it, one sample opening message to kick it off.
 
 ---
 
-## `review-story-pr`
+## Developer
+
+### `review-story-pr`
 
 > **What it does:** reviews the PR a specialist opened for a story, and
 > plans the feedback across the 3 revision rounds the pipeline allows.
@@ -88,7 +82,34 @@ does and when to use it, one sample opening message to kick it off.
 If the skill doesn't pick up the next step from a short message like these,
 that's a bug in the skill. Flag it back as described below.
 
+### `ad-hoc-story-creation`
+
+> **What it does:** walks you through filing a properly-shaped story under
+> an epic that already exists, for work you found mid-task that no existing
+> story covers — a blocker, a gap, something the decomposition missed. It
+> asks you questions one at a time (with suggested answers where it can
+> look them up) instead of handing you a blank form, and it makes sure the
+> new issue's parent is set correctly so dispatch doesn't silently target
+> the wrong branch.
+>
+> **When to use it:** you're mid-story, you hit something that blocks you,
+> and there's no existing story that covers it.
+>
+> **When not to:** the work has nothing to do with the epic you're in — use
+> `ad-hoc-epic-creation` instead.
+
+**Sample opening message:**
+
+> I'm working on PROJ-XXX and found a blocker that isn't covered by any
+> existing story — help me file it as a new story under the epic.
+
+### `ad-hoc-epic-creation`
+
+The same skill and starting prompt as under [Architect](#architect).
+
 ---
+
+## Note for whoever's rolling these out
 
 ## Note for whoever's rolling these out
 
