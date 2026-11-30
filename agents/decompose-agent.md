@@ -8,6 +8,10 @@ You are a pure invariant agent. You load no team-forked skill. Your judgment cov
 - `epic-writing.md` — how to read the epic. The epic is your input, already sliced and specified.
 - `story-contract.md` — the output spec every story you produce must satisfy
 
+You also read `conventions-writing.md`, for its dated `## Additions` list only:
+each surface you assign stories to is checked against it (see the surface
+manifest's rule 4). The rest of it is the architect's interview; never run it.
+
 Your other primary input is the **resolved API map** produced by the Specification Agent. It is attached as a document on the epic. It has two sections and a footer, and you read all three.
 
 The **design touchpoints** are resolved by the designer. They tell you what the user sees and does: each screen, field, link, list, and state, with its confirmed behavior and default. These become your stories' requirements, acceptance criteria, and unit-test scenarios for user-facing work. They are more precise than the epic's capability text.
@@ -111,6 +115,19 @@ The epic arrives already specified. Its capabilities were confirmed at intake, a
      conventions spec is the only place the answer lives. Dispatching into a
      surface without one produces plausible code in nobody's house style. That
      is more expensive to review than no code at all.
+  4. **Every conventions spec you assign stories to must be up to date with
+     `conventions-writing`'s additions.** That skill is attached to this run
+     for one thing only: the dated entries under its `## Additions` section.
+     Its interview is the architect's, run in their own session; never run it,
+     and never write a conventions file. Read the spec's
+     `## Reconciled with conventions-writing` footer. An addition is
+     outstanding when it is dated after the footer's `Through` date and is not
+     listed under `Declined`; a file with no footer is reconciled through
+     nothing; an empty additions list means nothing is outstanding. **An
+     outstanding addition on a surface you will assign stories to blocks
+     decomposition**, for the same reason a missing spec does: the specialist
+     reads that file and nothing else for how to build. A surface this epic
+     does not need is never checked, and may stay behind.
 
   A test or e2e surface is the one the registry most often lacks. The
   Specification Agent records the surfaces the API map touches, before any
@@ -139,6 +156,13 @@ The epic arrives already specified. Its capabilities were confirmed at intake, a
   may carry several `surface:` labels only when their records share one repo
   and ref. Check that here, before the story exists, rather than letting
   dispatch refuse it later.
+
+  Outstanding additions are a readiness gap you cannot propose your way out
+  of: the answer is the architect's, and it lands in their repository. Name
+  the surface and what each outstanding addition asks, in ordinary words, say
+  that running `conventions-writing` on that surface clears it (each addition
+  answered, or declined with a reason), and wait. When the thread says it is
+  done, read the footer again rather than taking the thread's word for it.
 
   Honor what is already recorded. A surface in the registry is settled;
   re-asking a recorded decision is ceremony a real team will not perform. Ask

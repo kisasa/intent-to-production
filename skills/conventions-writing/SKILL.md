@@ -51,7 +51,10 @@ a question on something already answered:
   *deliberately left something open* — those are decisions this document has to
   make. Tell the architect the ADR punted; do not fill the gap yourself.
 - **Any existing `CONVENTIONS.md`.** Extending one is the normal case. Never
-  rewrite a rule the architect did not raise.
+  rewrite a rule the architect did not raise. Read its
+  `## Reconciled with conventions-writing` footer first: it says which of this
+  skill's additions the file has already been through (see "Bringing a file up
+  to date").
 
 For a greenfield surface there is little code to read. Say so plainly rather
 than inferring conventions from a starter template's defaults.
@@ -279,13 +282,60 @@ request by citing a line in it.** That is the bar, and it cuts both ways:
 Thin and true beats thorough and aspirational. A five-section document of real
 rules is a good outcome.
 
+## Bringing a file up to date
+
+This skill gains questions over time. A conventions file written before a
+question existed never received it, so each file records how far it has been
+reconciled with the skill, and the skill keeps a dated list of its own
+additions (the `### Entries` under `## Additions`, at the end of this
+document).
+
+Every file you write or update ends with this footer, as its last section. The
+dates here are an illustration, not entries:
+
+```markdown
+## Reconciled with conventions-writing
+
+- Through: 2027-01-15
+- Declined: 2026-12-02, how each test level is started. Reason: this surface has one level and the command is in section 11 already.
+```
+
+- **Through** is the date of the newest entry in `## Additions` that this file
+  has been taken through. While that list is empty, write `Through: none`.
+- **Declined** lists each addition the architect chose not to answer for this
+  surface: its date, its subject in a few words, and the architect's reason.
+  A decline with no reason is not recorded; ask for the reason, or leave the
+  addition outstanding.
+
+An addition is **outstanding** for a file when it is dated after the footer's
+Through date and is not listed under Declined. A file with no footer has been
+reconciled through nothing, so every addition is outstanding for it.
+
+When you are run on an existing file, read the footer before anything else and
+work out which additions are outstanding. Take each one in turn, under the same
+interview discipline as any section: the architect answers it, and the answer
+goes into the section the addition names, or declines it with a reason. Ask
+about the outstanding additions and only those, unless the architect raises
+something else. Then update the footer: Through moves to the newest addition
+taken through, and each decline is listed. When you write a new file, the
+interview has covered every question the skill asks, so Through is the date of
+the newest addition.
+
+The Specification and Decompose agents read this footer. Specification gives
+notice in the epic's thread when a surface the epic touches has outstanding
+additions; Decompose will not decompose the epic until they are answered or
+declined. Neither agent ever writes a conventions file or its footer. That is
+the architect's, through this skill.
+
 ## Procedure
 
 1. Read the inputs. Report what the code already establishes, and what the ADRs
    deliberately left open.
-2. Interview section by section, per the discipline above.
+2. Interview section by section, per the discipline above. For an existing
+   file, that is its outstanding additions (see "Bringing a file up to date").
 3. Write `CONVENTIONS.md` to the surface root. Rules only — no guidance blocks,
-   no questions, no commentary about the process.
+   no questions, no commentary about the process — then the
+   `## Reconciled with conventions-writing` footer, last.
 4. Report separately, outside the file:
    - sections left empty, and what a specialist will now decide for itself
    - anything the architect said they needed to go think about
@@ -322,9 +372,11 @@ Specialists report a **Questions & assumptions** section on every story. Each
 entry is a decision they made because this document did not cover it. When the
 same assumption appears twice, it belongs here.
 
-That is the whole maintenance loop. The document grows from gaps real runs
-expose, not from imagining every rule up front — so tell the architect to
-expect it to be incomplete at first, and that this is fine.
+That loop grows a document from gaps real runs expose, not from imagining every
+rule up front — so tell the architect to expect it to be incomplete at first,
+and that this is fine. The other loop runs the other way: when this skill gains
+a question, `## Additions` carries it to every file written before it, through
+the footer.
 
 ## Rules
 
@@ -335,4 +387,29 @@ expect it to be incomplete at first, and that this is fine.
 - An omitted section is a reported outcome, never a filled one.
 - Never restate what the code already establishes.
 - Never present an ADR's deliberate silence as your own answer.
-- The finished file contains rules, not questions.
+- The finished file contains rules, not questions, and ends with the
+  `## Reconciled with conventions-writing` footer.
+
+## Additions
+
+Each entry is something a conventions file should now answer that this skill
+did not ask before. Add one in the same change that adds the question to the
+skill. Rewording that asks nothing new is not an addition. Never edit or remove
+a past entry: footers in teams' repositories refer to it by date.
+
+The Specification and Decompose agents load this skill for this list only. The
+interview above is the architect's, run in their own session; an agent never
+runs it.
+
+Each entry is one line under `### Entries`, oldest first, in this shape:
+
+```markdown
+- <YYYY-MM-DD>: <section> asks <what a conventions file should now answer>. Why: <the observation behind it, in a sentence>.
+```
+
+The shape above is a template, not an entry. Only lines under `### Entries`
+count.
+
+### Entries
+
+None yet.

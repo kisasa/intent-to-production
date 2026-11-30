@@ -6238,3 +6238,63 @@ team's pull request, and the case list and reports stay with the maintainer,
 outside this repository. Round 1 only, since later rounds depend on what the
 specialist did in between. Read only. No change to `review-story-pr`, any
 agent definition or the application.
+
+## Conventions files record how far they are reconciled with the skill (2026-11-30)
+
+**The observation.** `conventions-writing` improves over time, and a
+conventions file written before an improvement never receives it: nothing
+compared the two. On one engagement in October and November 2026, four
+conventions files went from 185, 163, 74 and 95 lines to 187, 163, 74 and 95
+across about 110 stories. The skill's own "Keeping it current" loop relies on
+someone noticing the same assumption twice in specialists' reports; nobody was
+assigned to notice, and nobody did. And other parts of the framework now read
+facts from conventions files (how a surface is run and checked at an epic's
+close, how willing the architect is to change it), each useless on a file
+written before the skill asked for it.
+
+**Rule: the skill keeps a dated list of its own additions.** A last section,
+`## Additions`, with one entry under `### Entries` each time the skill gains
+something a conventions file should now answer. It starts empty, so no
+existing file is behind on the day it ships. Rewording that asks nothing new
+is not an addition, and a past entry is never edited or removed, because
+footers in teams' repositories refer to it by date.
+
+**Rule: every conventions file says how far it is reconciled.** The skill ends
+every file it writes with a `## Reconciled with conventions-writing` footer:
+`Through`, the date of the newest addition the file has been taken through,
+and `Declined`, each addition the architect chose not to answer, with the
+reason. A decline with no reason is not recorded. An addition is outstanding
+when it is dated after `Through` and not declined; a file with no footer is
+reconciled through nothing. Run on an existing file, the skill asks about the
+outstanding additions and only those, then updates the footer.
+
+**Rule: Specification warns and Decompose blocks.** Specification, reading each
+surface the epic touches, says once in the epic's thread which additions are
+outstanding and that decomposition will wait, and carries on with no label and
+nothing held. Decompose treats an outstanding addition on a surface it will
+assign stories to as a readiness gap, as it already does a missing
+conventions spec: it names the surface and the additions, says running the
+skill clears it, and waits, re-reading the footer rather than taking the
+thread's word that it is done. A surface the epic does not need is never
+checked.
+
+**Why a block, not a suggestion.** The value of an addition is in the files
+that predate it. If catching up is optional, those are the files that never
+catch up. Decomposition is the place, because it is the architect's own gate,
+the last before work is cut into stories, and already blocks on a missing
+spec for the same reason; Specification's notice gives the architect the
+length of the specification to act, so the block is rarely the first they hear
+of it. Declining is always allowed, with a reason: the block is on leaving an
+addition unanswered, not on disagreeing with it.
+
+**Why the whole skill is attached.** Both lanes load `conventions-writing` in
+full, rather than the list living in a file of its own beside it. One file to
+maintain, and the list stays with the questions it describes. Each agent
+definition says it loads the skill for the list only, and that the interview
+is the architect's and never the agent's.
+
+**What did not change.** Agents never write a conventions file or its footer;
+the architect does, through the skill. The check compares dates and a list and
+does not judge content. Dispatch, the specialist and every developer-facing
+skill ignore the footer, and a story already decomposed is never held by it.
+No new label or status.

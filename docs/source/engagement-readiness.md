@@ -101,6 +101,17 @@ surface the engagement will touch:
   place house style, test levels, and how each suite is invoked are written
   down. Write it with the `conventions-writing` skill. Decompose refuses to
   cut stories for a surface without one.
+- **That `CONVENTIONS.md` kept up to date with the skill.** The skill writes a
+  `Reconciled with conventions-writing` footer at the end of every file: how
+  far down the skill's dated list of additions the file has been taken, and
+  which additions the architect declined, with the reason. When the skill
+  gains a question, every file written before it is behind until the
+  architect runs the skill on it again; it asks about the new additions and
+  only those. Specification says so in the epic's thread when a surface the
+  epic touches is behind, and carries on. Decompose will not cut stories for
+  that surface until each addition is answered or declined with a reason. A
+  surface the epic does not touch is never checked. Agents never write the
+  file or its footer.
 - **CI that runs the surface's unit tests on every pull request.** The
   specialist sandbox carries Node, Python (with Poetry) and .NET, and the
   specialist runs its own tests there, but CI is the independent check on

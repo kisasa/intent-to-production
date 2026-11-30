@@ -68,7 +68,9 @@ uses it:
   specialist run. Two are run by a person in their own session and are
   listed above under their roles: `business-requirements-writing` and
   `conventions-writing`. They stay in `skills/` because the application and
-  the published images read that folder.
+  the published images read that folder. The Specification and Decompose
+  agents also load `conventions-writing`, for its dated `## Additions` list
+  only, to check each surface's conventions file is up to date with it.
 - `desktop-skills/` is uploaded through Claude's own org skill-sharing
   feature so each person's Claude Desktop can load it, and used
   conversationally by a human with the Linear MCP connector attached.
