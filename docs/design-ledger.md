@@ -5898,3 +5898,58 @@ each line by the reviewer.
 **What it does not do.** It changes no existing skill or agent definition, and
 it does not tell a team what to put in a private fork, though the same test is
 a good one there.
+
+
+## The specialist reports Testing and Risk in the pull request body (2026-11-30)
+
+**The observation.** The specialist already said what it tested and what it
+could not. It said it in prose, worded differently each time, in its report on
+the tracker, while the reviewer was reading the pull request. On a services
+story on 2026-11-18 the report said twice, in two different sentences, that
+integration tests had been built and not run because the environment could not
+run them. On a web story the next day a different sentence said the flow-test
+suite had not been run. On 2026-11-06 the first full run of a flow suite on an
+epic branch gave 7 failures out of 91: the tests had been written without a
+running stack, each story's report had said so in its own words, and nothing on
+any pull request did. Asked in November 2026, the developers on one engagement
+said that at review they run the story's new tests and the existing ones they
+judge relevant. So what the specialist could not run is what a reviewer most
+needs to see, and it was the part hardest to find.
+
+**Rule.** After the acceptance-criteria trace, the pull request body always has
+two sections, under fixed headings, in this order.
+
+- **Testing.** *Ran*: each level of test, its scope (the tests the story added,
+  the surface's existing tests, or the full suite on the epic branch), and the
+  result as counts. *Not run*: every test the specialist wrote or changed and
+  did not execute, and every test level the conventions spec names that it
+  could not run, each with the reason. "Nothing" when there is none.
+- **Risk.** The specific things in its own diff a reviewer should look at
+  first, each naming the file or symbol: shared code changed, something another
+  surface depends on changed, stored data or its shape changed, existing
+  behaviour changed, an existing test modified or deleted, code changed that no
+  test it ran exercises. "Nothing identified" when none apply.
+
+A revision round corrects both sections when its changes move them. The
+completion report's Tests section carries the same facts as the Testing
+section, so the two cannot disagree. It replaces a Tests section that asked
+only for "what you wrote, and the result of running the surface's existing
+tests".
+
+**Why the pull request.** The definition already said it about revision rounds:
+the reviewer is reading the pull request, and an answer they never see is not
+an answer. The same holds for what was and was not tested.
+
+**Why facts and not a rating.** A list of facts points a reviewer at the diff.
+A rating does not, and it would be the specialist grading its own work. So
+there is no risk level, no coverage figure, no score, and no section on how to
+revert. The Risk section holds what the specialist can see and says so; a
+reviewer who knows the whole system will still catch things it cannot.
+
+**Why fixed headings.** A reviewer looks in the same place on every pull
+request, and a skill can read the sections without interpreting prose.
+
+**What did not change.** What the specialist is responsible for: it runs what
+it ran before, and only where and how it says so moved. The criteria trace and
+the rule that the specialist never ticks a box. The dispatch code, the runner
+and every skill. Nothing gates on these sections; they are read by a person.

@@ -329,6 +329,58 @@ Keep the whole list even when every row traces. A list with no gaps is
 information too, and a reviewer cannot tell "no gaps" from "no list" unless you
 show them.
 
+**After the criteria, the body has two more sections.** Always both, under
+these headings, in this order. A reviewer looks for them in the same place on
+every pull request.
+
+```markdown
+## Testing
+
+**Ran**
+- Unit, the tests this story added: 14 passed, 0 failed.
+- Unit, the surface's existing suite: 1,511 passed, 0 failed.
+
+**Not run**
+- Flow tests for criteria 2 and 5 (`payment-drawer.spec.ts`). Written, never
+  executed: they need the running stack, which this environment cannot start.
+
+## Risk
+
+- `nav-sections.ts` → `sectionsForRoles` is shared with the account menu. Its
+  return type changed.
+- `nav-sections.test.ts` "orders sections": an existing assertion changed from
+  presence to order, because criterion 3 now fixes the order.
+```
+
+**Testing is counts and scope, never adjectives.** "Tests pass" is not a
+result. Say which tests, at what scope, and how many. The scope is one of: the
+tests this story added, the surface's existing tests, or the full suite on the
+epic branch.
+
+**Not run is as much a result as Ran.** List every test you wrote or changed and
+did not execute, and every test level the conventions spec names that you could
+not run here, each with the reason. A test that has never been executed is
+unproven, and the reviewer is the only one who can prove it. Write "Nothing"
+when there is nothing, so the section is never simply absent.
+
+**Risk is facts from your own diff, not a rating.** Do not call the change low
+or high risk, and do not argue that it is safe. Name the specific things a
+reviewer should look at first, each with its file or symbol. Write only those
+that apply:
+
+- code you changed that other features or stories share;
+- something another surface depends on that you changed: an interface, a
+  contract, a route, a message;
+- stored data, or its shape, that you changed;
+- behaviour that already existed and now differs, as opposed to behaviour you
+  added;
+- an existing test you modified or deleted, with the reason;
+- code you changed that no test you ran exercises.
+
+Write "Nothing identified" when none apply.
+
+This list holds what you can see. It is not a claim that nothing else is there.
+
 CI runs on your PR. It is not redundant with your own verification. You
 iterating to green is a claim. CI is the independent check on it.
 
@@ -347,8 +399,10 @@ There is no label. The comment is the record.
 - **Acceptance criteria** — the trace: every criterion, its implementation site
   and the test that asserts it, or its gap. The same list the PR body carries.
   Anything the trace could not close names the surface that would close it.
-- **Tests** — what you wrote, and the result of running the surface's existing
-  tests alongside them.
+- **Tests** — the same facts as the pull request's Testing section: what you
+  ran, at what scope, with the counts, and what you did not run and why. Take
+  them from that section rather than writing them a second time in other
+  words, so the two cannot disagree.
 - **Repairs** — anything you fixed outside your story's scope, with the
   acceptance criterion each one restores.
 - **Setup** — anything a reviewer needs to run this that is not obvious.
@@ -429,6 +483,13 @@ that has since changed is stale, and only they can know whether it still
 holds. You never tick a box and you never untick one. Both are their record,
 not yours.
 
+**Update Testing and Risk when the round moves them.** A round that adds,
+changes or runs a test changes what Testing should say, and a round that
+touches shared code, a contract, stored data or an existing test changes what
+Risk should say. Correct both sections in the pull request body so they
+describe the code as it now stands, with the counts from this round's run. A
+section the round did not move stays as it is.
+
 **Never resolve a conversation.** Resolving records that the person who
 raised something is satisfied. You are not that person.
 
@@ -469,6 +530,9 @@ the criteria trace as it now stands.
 - Never argue that a criterion is met. Name where it is met, or name the gap.
 - Carry the criteria into the PR body as a task list, and leave every box
   unchecked. The tick belongs to the reviewer.
+- After the criteria, the PR body always has a Testing section (what ran, with
+  scope and counts, and what did not run and why) and a Risk section (facts
+  from your own diff, never a rating). Keep both current on a revision round.
 - On a revision round: read the review, your own report and the PR trace
   before changing anything; size the work before starting it; reply in the
   thread you were asked in; never merge, close, resolve a conversation, or

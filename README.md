@@ -47,7 +47,8 @@ mechanical half of review already and the rest is judgment.
    behind each line.
 5. **Development.** A developer moves a story to In Progress. The app cuts
    the branch and dispatches a specialist into a sandbox; the specialist
-   opens a pull request carrying its acceptance-criteria trace; the developer
+   opens a pull request carrying its acceptance-criteria trace, what it tested
+   and could not, and where a reviewer should look first; the developer
    who moved the story reviews it against that list. A "request changes"
    review sends the specialist back around on the same PR — up to three
    rounds, on a tighter turn budget, replying in the thread it was asked in.

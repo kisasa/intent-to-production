@@ -222,6 +222,13 @@ the test that asserts it, with any gap marked. The reviewer reads the diff
 against that list and ticks what they verified. The specialist never ticks a
 box.
 
+**After the criteria the body has a Testing section and a Risk section**,
+always both. Testing says what the specialist ran, at what scope and with what
+counts, and what it wrote or changed and did not run, with the reason. Risk
+names the specific things in its own diff a reviewer should look at first, such
+as shared code or an existing test it changed. Start reading at "Not run": a
+test that was never executed is one only you can prove.
+
 CI runs the tests on the PR. A developer other than you reads the diff and
 merges it into the epic branch. No agent reviews it.
 
