@@ -6116,3 +6116,72 @@ pushed, merged, posted or deleted without the architect saying so. No code
 measures. No change to any agent definition, the application, or
 `conventions-writing`. The markers and headings are a contract with whatever
 reads them, and change only with it.
+
+## Answering an API map has a fixed meaning for "ready" (2026-11-30)
+
+**The observation.** When the Specification agent posts an API map, the
+architect and the designer each have rows to answer, and the framework gave
+them no skill for it: `api-map-writing` says the rows are walked one at a time
+with a candidate answer for each, and stops there. Each person wrote their own
+prompt. In two architect sessions on one engagement, on 20 November and 20 to
+24 November 2026, about half the rows were settled from code without the
+architect being asked, and the open rows were put as plain questions with
+options and a recommendation the architect could answer in a few words. That
+worked. What did not: the architect had to keep asking whether the work was
+complete, and each time it was not. Verification after "everything verified by
+fact or code, no assumptions" overturned four things already stated as fact;
+asking again produced six more; in the second session the question was asked
+three times. An independent review, by reviewers given the reply and the code
+but not the working notes, found six decisions the reply had not covered, one
+of which would have left a deleted customer's payment still being charged. It
+ran only because the architect asked why things kept being found. Asked why,
+the session said it had checked in pieces and never as a whole. Four rows were
+repeated from the map without tracing the code. One question was decided four
+times in an hour as the architect's limits arrived after the options had been
+laid out. The size of the change, six definition-of-done lines reworded, one
+removed and four services changed against an expectation of "quite easy", was
+stated only after the architect said they were not comfortable. And the
+architect does not read the finished reply; they approve on the session's word
+that it is ready, and that word had no fixed meaning.
+
+**Rule: `desktop-skills/architect-answers` and `designer-answers`.** One for
+each role, with the same outline. Each keeps what worked: settle from the
+evidence what the evidence settles, and bring the rest one at a time as plain
+questions with options and a recommendation. Each adds what the sessions
+showed was missing. The architect's asks two things before proposing any
+option (how big the architect expects the epic to be, and what they do not
+want touched), says what the epic is before the first row, puts each open row
+in a fixed short shape in plain words with the row number only in brackets,
+and after every decision says what it changes elsewhere, or "nothing else
+changes". The designer's checks every row in the design evidence itself,
+treats an inferred row as always the designer's to confirm, and proposes
+wording the evidence does not give, labelled as proposed.
+
+**Rule: every claim is tracked by how it is known.** Read, run, said, from the
+map, or inferred for the architect; seen, said, from the map, or proposed for
+the designer. A row is settled without the person only on read or run (seen,
+for the designer), because nobody else looks at those rows.
+
+**Rule: "ready" is a gate with conditions.** The skill states readiness
+unprompted, or says what is open, and may say a reply is ready only when every
+claim is read, run or said, every decision is in the person's words, everything
+found has been put to them, and an independent review has run with each
+finding fixed or decided. The review is split across a few reviewers who have
+not seen the notes, because one reviewer on a whole reply stalled twice and
+three smaller ones finished. Where the session cannot start reviewers, the
+skill says the reply was not independently reviewed, each time it would
+otherwise say ready. The architect approves on a short statement that sets
+what they expected beside what the reply changes.
+
+**Why constraints before options, and consequences at the decision.** Options
+built without the architect's limits were rebuilt each time a limit arrived,
+and consequences found at the end arrived as a batch that reopened decisions
+already made.
+
+**What did not change.** The limit between the roles: neither skill answers
+the other's rows or contradicts the other's approved answer, and neither has a
+path for one role answering for the other. Nothing is posted, edited or
+recorded without the person's approval. A standing rule about a surface goes to
+its `CONVENTIONS.md` when the architect accepts the offer; `conventions-writing`
+is unchanged. No change to the Specification agent, `api-map-writing`, or the
+application.

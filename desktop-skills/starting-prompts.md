@@ -14,11 +14,48 @@ session", describes the session it is run in.
 
 ---
 
+## Designer
+
+### `designer-answers`
+
+> **What it does:** prepares your answers to the design rows of an epic's
+> API map. It checks each row against the design evidence, confirms the ones
+> the evidence settles, and brings you the rest. Wording the design does not
+> give is proposed to you and labelled as proposed. It posts only what you
+> approve.
+>
+> **When to use it:** you are the designer, and an epic is waiting on you.
+>
+> **When not to:** the rows are technical rows. Use `architect-answers`.
+
+**Sample opening message:**
+
+> Work through the design rows for PROJ-XXX.
+
+---
+
 ## Architect
 
 `conventions-writing` lives in `skills/` and has no starting prompt here.
 `docs/source/engagement-readiness.md` says when a surface needs its
 `CONVENTIONS.md` written.
+
+### `architect-answers`
+
+> **What it does:** prepares your answers to the technical rows of an epic's
+> API map. It reads the code, settles the rows the code settles, and brings
+> you the rest one at a time as plain questions with options and a
+> recommendation. It tells you when the reply is ready and what that rests
+> on, and posts only what you approve.
+>
+> **When to use it:** you are the architect, and an epic is waiting on you:
+> a new map, reopened rows, or a question from the pipeline.
+>
+> **When not to:** the rows are design rows. Use `designer-answers`.
+
+**Sample opening message:**
+
+> Work through the architect rows for PROJ-XXX.
 
 ### `ad-hoc-epic-creation`
 
@@ -148,8 +185,10 @@ The two creation skills ask one question at a time and show a full draft
 before creating anything in Linear — nothing gets written without an
 explicit "yes, create this." `review-story-pr` likewise shows every review
 draft first, leaves the submit to you, and asks before it resolves a thread
-or ticks a box. If any skill starts fabricating an answer it should
-have asked about instead (a surface, a repo, who's affected), that's a bug
+or ticks a box. `architect-answers`, `designer-answers` and `epic-close` post
+nothing on the tracker without the person's approval, each post its own. If
+any skill starts fabricating an answer it should have asked about instead (a
+surface, a repo, who's affected), that's a bug
 in the skill, not something to route around by hand — flag it back to
 whoever maintains `desktop-skills/` in `intent-to-production` so the skill
 gets fixed for everyone, not just worked around once.

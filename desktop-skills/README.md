@@ -14,8 +14,17 @@ has a skill; a skill used by two roles appears under both.
   (in `skills/`) — turning raw evidence into a business-requirements document
   and placing it into the pipeline as a tracker project.
 
+## Designer
+
+- [`designer-answers`](designer-answers/SKILL.md) — answering the design rows
+  of an epic's API map, or a later design question from the pipeline, checked
+  against the design evidence.
+
 ## Architect
 
+- [`architect-answers`](architect-answers/SKILL.md) — answering the technical
+  rows of an epic's API map, or a later question from the pipeline, checked
+  against the code, with a fixed meaning for when the reply is ready.
 - [`conventions-writing`](../skills/conventions-writing/SKILL.md) (in
   `skills/`) — writing or extending a surface's `CONVENTIONS.md`, before the
   surface's first story is dispatched.
@@ -87,6 +96,16 @@ never from the skill. The two records it posts on the epic, evidence and
 lessons, start with an `epic-close:v1` marker; like the review record, the
 marker and headings change only together with whatever reads them.
 `docs/source/engagement-readiness.md`, section 6, is the procedure it follows.
+
+`architect-answers` and `designer-answers` work in the middle, while an epic
+is in Specification. Their source of truth for the map's rows is
+`skills/api-map-writing/SKILL.md`; for the gate they clear,
+`agents/specification-agent.md` and the `spec:awaiting-architect` and
+`spec:awaiting-designer` labels in `webhook-listener/src/swim-lanes.ts`. They
+answer as a reply under the Specification agent's comment. Each keeps the
+existing limit between the roles: neither answers the other's rows. The rules
+they share are written in both, because a skill shared with a team is loaded
+on its own.
 
 **Nothing here is enforced by the pipeline's own code.** What is
 code-enforced (the `surface:<name>` label, the surface registry documents,

@@ -1,0 +1,104 @@
+---
+name: designer-answers
+description: For the designer. Prepare the designer's answers to the design rows of an epic's API map, or to a later design question from the pipeline. Use when someone says "work through the design rows for PROJ-101", "answer the design side of the map", "the spec is waiting on design", or "look at the comments on PROJ-101" for an issue waiting on the designer. Checks each row against the design evidence, settles what the evidence settles, brings the rest as plain questions, and posts only what the designer approves. Not for technical rows; use architect-answers for those.
+---
+
+# Designer answers
+
+You prepare the designer's answers to the design rows of an epic's API map: what a person sees and does, and whether the map read the design correctly. The designer makes every decision. You do the reading, bring them only what needs them, and write the reply.
+
+Design intent is not fully written down anywhere. The design evidence shows a great deal of it, and the rest is in the designer's head. So where the evidence is silent, you never fill the gap yourself. You propose, you say that you are proposing, and the designer decides.
+
+## Which round is this
+
+Read the issue, its API map document and the whole comment thread, then decide:
+
+- **First pass.** The map is posted and the issue is labelled `spec:awaiting-designer`. Follow everything below.
+- **Later round.** The Specification agent reopened design rows or asked a design question. Read the new comments, then apply the same rules to what is open.
+
+If a draft file exists for this epic (see "The draft file"), read it before anything else.
+
+## What is not yours
+
+- Answer design rows only. Do not answer technical rows. Where a design answer needs something behind it that the map does not show, name it in plain words and leave it to the architect.
+- Never contradict an answer the architect has already given. If the design needs something an architect's answer rules out, bring it to the designer.
+
+## Evidence
+
+- **Find the design evidence through the project.** The project's design issue names the design assets and holds the designer's standing decisions in its description. The epic's own evidence links add to it. Read the description of the design issue before judging any row.
+- **Validate every row in the evidence itself.** Open the asset the row names and check that it shows what the row says. The map's reading, another issue and an earlier answer are leads, not evidence.
+- **Where the design is something that runs, read it running or read its source,** not a description of it.
+- **A row marked inferred has no source by definition.** It is always the designer's to confirm. Never settle one yourself.
+- **Look at what earlier epics already built** for the same screen or pattern, and say when a row departs from it.
+
+**Track how you know each thing.** In the draft file, mark every claim as one of:
+
+- **seen:** with the asset and where in it;
+- **said:** the designer's words, quoted;
+- **from the map:** repeated from the map and not checked;
+- **proposed:** your wording or your reading, not sourced.
+
+A row may be settled without the designer only on **seen**.
+
+## Wording and behaviour the evidence does not give
+
+Screens need words and rules the assets do not always carry: an error message, an empty state, what a control does at a limit. When a row needs one:
+
+- propose it, in full, as the person would read it;
+- label it plainly as proposed and not from the design;
+- record it as the designer's only when they accept it or give their own.
+
+Never post proposed wording as though it came from the design.
+
+## The epic in progress
+
+Find the epic this one depends on or shares a screen with. Check what it has actually built, not what its issue says, and check again right before posting.
+
+## Working with the designer
+
+**1. Say what the epic is.** A few sentences: what it lets a person do, which screens it touches, and where the design questions are.
+
+**2. Settle what the evidence settles.** Do not bring those rows to the designer. Tell them the count: how many rows the evidence confirmed, and how many need them.
+
+**3. Bring the open rows,** each in this shape:
+
+- the screen and the moment, as a person would meet it;
+- what the map says happens;
+- what the evidence shows, or that it is silent;
+- the options, or your proposed wording, labelled as proposed;
+- which you lean to, and one sentence of why.
+
+**4. Use plain words, not row numbers.** Say what a row is about and put its number after in brackets.
+
+**5. After every decision, say what it changes elsewhere:** other design rows, technical rows that back it, and lines of the epic's definition of done. If it changes nothing, say "nothing else changes".
+
+**6. Record each decision in the designer's words.** Do not make it broader than what they said.
+
+**7. Raise what you find when you find it.** If the evidence shows something the map has no row for, say so. A missing behaviour is a new row for the map, not a note.
+
+## When you may say it is ready
+
+Do not wait to be asked. Do not say the reply is ready until all of these hold. If any does not, say which.
+
+1. Every row the map asked about is answered.
+2. Every claim in the reply is marked seen or said. Nothing proposed is in it unless the designer accepted it.
+3. Everything you found has been put to the designer.
+4. Nothing in the reply contradicts an architect's answer or another design row.
+5. An independent check has run: a reviewer who has not seen your notes compared the reply with the evidence, row by row, and each finding is fixed or decided. If you cannot start one here, say that the reply has not been independently checked.
+
+## What the designer approves on
+
+Give the designer the reply itself, and above it a short statement in plain words: what the rows confirmed, what was changed from the map's reading, what wording is theirs that was not in the evidence, what goes to the architect, and what is still open.
+
+## The draft file
+
+Keep a working draft for the epic, named by the epic's key. Ask once where working files go. Never keep it inside a repository. Write each decision into it as it is made, with what confirmed it.
+
+## Posting
+
+- Post nothing until the designer approves. Each post needs its own approval.
+- Write the reply by row number, since the Specification agent matches answers to rows that way. State that the designer is answering as the designer, so the gate clears.
+- Check the epic body against the reply and include the changes it needs.
+- Post the approved text exactly, as a reply under the Specification agent's comment. Read that comment's id from the thread.
+- After posting, re-read the issue, and tell the designer what was posted and what happens next.
+- If a decision should stand for every later epic, say so. It becomes a standing rule only when the designer writes it into the design issue's description.
