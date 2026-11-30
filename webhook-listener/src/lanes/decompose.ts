@@ -21,7 +21,10 @@ export const config: AgentLaneConfig = {
   name: "decompose",
   entityType: "issue",
   agentFile: "decompose-agent.md",
-  skills: ["epic-writing", "story-contract", "tracker-writing"],
+  // conventions-writing is a person-run interview; it is attached only for its
+  // dated `## Additions` list, which this agent checks each surface's
+  // conventions footer against (docs/design-ledger.md, 2026-11-30).
+  skills: ["epic-writing", "story-contract", "tracker-writing", "conventions-writing"],
   codebaseAccess: true,
   // Decompose cuts stories from the epic and its resolved API map; the
   // evidence was read upstream by Intake and Specification.
