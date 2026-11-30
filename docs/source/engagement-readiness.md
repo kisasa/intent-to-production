@@ -212,6 +212,20 @@ after every epic was done and found gaps everywhere; the whole point of this
 procedure is that each area is tested and signed off before the next one is
 built on it.
 
+The architect can run this with the `epic-close` desktop skill
+(`desktop-skills/epic-close/SKILL.md`). It does not change the procedure; it
+records it. It checks each line of the definition of done against the running
+system, runs the suites in full, and posts the evidence on the epic as one
+comment: a row per line, what was run and on which commit, how each test
+accepted as failing at story level was settled, and every existing test
+modified or deleted during the epic. It ticks only the coverage lines the
+architect names, so a line left unticked has its reason in that comment. Once
+the evidence is posted it reads what the epic produced and offers a few
+lessons, each proposed to the home of whoever owns the decision: a surface's
+`CONVENTIONS.md`, the project's design issue, a story, or the framework's own
+repository. The architect's answer to each is posted on the epic as a second
+comment.
+
 ## 7. Closing the BRD
 
 When the last epic has merged, the BRD branch gets the same three-way

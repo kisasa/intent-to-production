@@ -41,6 +41,26 @@ session", describes the session it is run in.
 > I need to set up a new epic for [one-line description] — it's not tied to
 > any BRD. Help me create it.
 
+### `epic-close`
+
+> **What it does:** checks an epic's definition of done against the running
+> system, line by line, and reports what holds, what fails and what is
+> someone else's to confirm. It posts that evidence on the epic, ticks only
+> the lines you name, and closes the epic out when you say so. Then it reads
+> what the epic produced and offers a short list of lessons, each with a
+> proposed change for you to accept or decline.
+>
+> **When to use it:** you are the architect, and every story under the epic
+> has merged.
+>
+> **When not to:** you are accepting one story's pull request. Use
+> `review-story-pr`.
+
+**Sample opening message:**
+
+> Let's close PROJ-XXX. Check its definition of done against the running
+> system.
+
 ---
 
 ## Developer
