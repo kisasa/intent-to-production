@@ -21,6 +21,10 @@ has a skill; a skill used by two roles appears under both.
   surface's first story is dispatched.
 - [`ad-hoc-epic-creation`](ad-hoc-epic-creation/SKILL.md) — setting up an
   epic for new work or a bug with no BRD behind it.
+- [`epic-close`](epic-close/SKILL.md) — once every story under an epic has
+  merged: checking its definition of done against the running system line by
+  line, recording the evidence on the epic, closing it out, and capturing
+  what it taught.
 
 ## Developer
 
@@ -73,6 +77,16 @@ connector where one is attached, otherwise an authenticated `gh` CLI. The
 review records it leaves on each PR carry a marker line, fixed headings and
 fixed outcome words, so they can be counted across an epic's stories; change
 those only together with whatever reads them.
+
+`epic-close` works at the end of an epic. It reads the epic's definition of
+done and the `Definition of done — coverage` checklist Decompose wrote
+(`agents/decompose-agent.md`), and the review records `review-story-pr` left on
+each story's pull request. How the team's system is started, seeded and
+tested comes from the surface registry and each surface's `CONVENTIONS.md`,
+never from the skill. The two records it posts on the epic, evidence and
+lessons, start with an `epic-close:v1` marker; like the review record, the
+marker and headings change only together with whatever reads them.
+`docs/source/engagement-readiness.md`, section 6, is the procedure it follows.
 
 **Nothing here is enforced by the pipeline's own code.** What is
 code-enforced (the `surface:<name>` label, the surface registry documents,

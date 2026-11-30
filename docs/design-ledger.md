@@ -6048,3 +6048,71 @@ when one is missing. The skill still posts nothing without approval and never
 submits a review, approves, merges or moves a status. No change to the
 dispatch code, the specialist or the revision-round trigger. No code measures:
 no coverage, duplication or other score. Nothing reads the records yet.
+
+## An epic close leaves evidence, and what it taught (2026-11-30)
+
+**The observation.** The framework had no skill for closing an epic;
+`docs/source/engagement-readiness.md` described it as a human procedure, and
+on two engagements in October and November 2026 each team improvised. The
+check worked and its evidence was lost: on one engagement it ran with a skill
+written for that one product, and of four epics closed there in November none
+has the evidence of its check on the epic's thread; on the other, a close
+mapped all 27 lines to named tests and ticked them, and that table existed
+only in the session. One epic closed with a line of its coverage checklist
+unticked and nothing saying why. Lessons were learned and not kept: on one
+engagement four conventions files went from 185, 163, 74 and 95 lines to 187,
+163, 74 and 95 across about 110 stories, while across both about 35 of 200
+reviewer comments said existing code had been copied instead of reused, in
+nearly every epic. The lessons that were kept sat in one person's
+product-specific skill, beside addresses, commands and test data, where the
+specialist, the developers and other teams never saw them. And the developers
+on one engagement said that at story review they run the story's new tests and
+the existing ones they judge relevant, not the full suite, so the close is the
+first time everything runs together.
+
+**Rule: `desktop-skills/epic-close` is the architect's.** It knows what is
+being proven (the definition of done, the coverage checklist, recorded
+decisions, and each story's review record, including every test accepted as
+failing at story level), proves that what is running is the epic branch's
+head, agrees a plan before testing, shows each line by observation or by a
+named test that was read and seen to pass, runs the suites in full, and
+reports by line: holds, fails, conflict, or another role's. It holds no
+command, address, tool or product name; it reads how from the surface registry
+and each surface's `CONVENTIONS.md`, asks where they are silent, and offers to
+record the answer there.
+
+**Rule: the evidence stands alone.** When the architect accepts the report,
+it is posted on the epic as one comment starting
+`<!-- epic-close:v1 kind=evidence commit=<sha> -->`: a row per line, each
+full-suite run with its scope, who ran it and the commit, how each test
+accepted as failing at story level was settled, and every existing test
+modified or deleted during the epic. A coverage line is ticked only when the
+architect names it; one left unticked has its reason in that comment. A check
+that finds nothing still leaves the comment, because a clean close with no
+record cannot be told from a close nobody checked.
+
+**Rule: a lesson goes to the home of whoever owns the decision.** After the
+evidence, the skill reads the review records, the specialist's reports,
+stories added after decomposition, changes on the epic branch after its last
+story merged, and the check itself, plus the lessons records on the project's
+recent epics. It sorts each problem by cause before proposing anything: a
+failure of tooling is not fixed by a rule for the specialist, and a rule that
+exists and did not work is not fixed by writing it again. A few lessons, not
+thirty, each with its surface, frequency, cause, home and proposed change. A
+surface's lesson goes to its `CONVENTIONS.md` (one proposal per surface, no
+cross-surface document); one about how the product behaves goes to the
+project's design issue as a comment and binds nobody until the designer writes
+it into the description; one that needs a check built becomes a story; one
+true for any team becomes an issue on the framework. The architect's answers
+are posted as a second comment, `<!-- epic-close:v1 kind=lessons -->`.
+
+**Why one skill, not two.** The lessons step is part of the close because a
+step that depends on someone remembering to run it is the thing this removes.
+It never holds up the merge.
+
+**What did not change.** The procedure in `engagement-readiness.md` section 6,
+how an epic is merged, and who signs. Nothing is ticked, fixed, committed,
+pushed, merged, posted or deleted without the architect saying so. No code
+measures. No change to any agent definition, the application, or
+`conventions-writing`. The markers and headings are a contract with whatever
+reads them, and change only with it.
