@@ -5987,3 +5987,64 @@ The opening of `conventions-writing` names its test tool as an example.
 whether it should ask how a surface restores is a question for its additions
 list. Its "Useful:" examples stay; they pass the test, though they lean toward
 one stack. The other agent definitions and skills were not reviewed here.
+
+
+## A story review leaves a record, and reviews current code (2026-11-30)
+
+**The observation.** Across two engagements in October and November 2026, 266
+story pull requests merged. 95 carry no review, approval or review comment of
+any kind; on one epic, 19 stories merged in about a day with none. Where
+revision rounds did run (75 pull requests, 89 rounds), only the submitted
+comments survive: what `review-story-pr` proposed and the reviewer dropped,
+and why, was gone when the session ended. So a careful review that found
+nothing could not be told from one that did not happen, a lesson a reviewer
+acted on once was not available the next time (one defect was found in review
+on 2026-11-05 and fixed again, silently, on 2026-11-17), and there was nothing
+to judge the skill itself against. Asked in November 2026, the developers on
+one engagement said that at review they run the story's new tests and the
+existing ones they judge relevant, and end-to-end tests when the skill
+happens to suggest them; what was chosen was not recorded. Separately, sibling
+stories kept merging into the epic branch while a story was in review, so a
+story branch fell behind, was reviewed against stale code, and spent one of
+its three rounds catching up.
+
+**Rule: the review record.** At three moments the skill posts one comment on
+the pull request: when a round is submitted (every finding, who raised it, the
+reviewer's decision and reason, and any choice between fixes), when a round
+comes back (each ask, the specialist's answer, and whether it was accepted),
+and when the story is accepted (the commit, CI, how each criterion was
+checked, the rounds used). Each starts with a marker line carrying its kind,
+round and commit, and uses fixed outcome words: five for a finding (Sent,
+Later round, Wrong, Intentional, Not worth a round) and three for an ask
+(Accepted, Carried to next round, Dropped). The skill writes each record from
+the conversation and posts it under an approval the reviewer already gives.
+The marker, headings and outcome words are a contract with whatever reads the
+records, and change only with it.
+
+**Rule: what was run.** With its findings the skill reports two facts, and
+both go in the record. What was run, by whom and with what result: it always
+names the tests worth running, the reviewer decides, and what they chose not
+to run is recorded with the reason; every result states its scope, who ran it
+and the commit; every run the reviewer makes gets a screenshot with the counts
+beside it as text. And whether any existing test was modified or deleted,
+worked out from the diff, not taken from the specialist's report. Anything
+less than every test passing needs the reviewer's reason before acceptance,
+and is carried forward to the close of the epic.
+
+**Rule: bring the branch up to date first.** Before the review, and again
+before planning each later round, the skill checks how far the story branch is
+behind its epic branch. If it is behind, it stops and proposes a merge of the
+epic branch into the story branch. Merge, never rebase: a rebase would rewrite
+the commits earlier reviews were anchored to, and the specialist verifies the
+branch chain against real history. A push does not start a revision round, so
+syncing costs nothing from the cap.
+
+**Why on the pull request.** It is where a review is read. The specialist
+definition already says to reply where you were asked, and a record in the
+tracker would be one more place to look.
+
+**What did not change.** The reviewer's work, except being asked for a reason
+when one is missing. The skill still posts nothing without approval and never
+submits a review, approves, merges or moves a status. No change to the
+dispatch code, the specialist or the revision-round trigger. No code measures:
+no coverage, duplication or other score. Nothing reads the records yet.

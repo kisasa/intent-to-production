@@ -55,6 +55,16 @@ session", describes the session it is run in.
 > and checks what the specialist pushes back. Once a round checks out, it
 > resolves the threads and ticks the acceptance criteria in the PR body.
 >
+> Before the review and before each later round, it checks whether the
+> story branch has fallen behind its epic and proposes a merge if it has.
+> It names the tests worth running for the story, asks you to run them,
+> and reports what was run, by whom and against which commit. It works out
+> from the diff whether any existing test was modified or deleted. At each
+> decision (a round submitted, a round back, the story accepted) it leaves a
+> short record on the PR of what was found, what you decided and why, so a
+> careful review that found nothing can be told from one that never
+> happened.
+>
 > **When to use it:** a story is In Review and its PR is waiting for you,
 > or a revision round just came back.
 >
@@ -74,7 +84,10 @@ session", describes the session it is run in.
   > whatever the specialist gets wrong.
 - Draft a round:
   > Draft round 1 as a pending review.
-- After you submit it with **Request changes** and the specialist pushes:
+- After you submit it with **Request changes**, tell it so it can post the
+  round's record:
+  > Submitted.
+- After the specialist pushes:
   > Round 1 is back.
 - Record acceptance:
   > Resolve the threads and tick the criteria once CI passes.
@@ -108,8 +121,6 @@ that's a bug in the skill. Flag it back as described below.
 The same skill and starting prompt as under [Architect](#architect).
 
 ---
-
-## Note for whoever's rolling these out
 
 ## Note for whoever's rolling these out
 

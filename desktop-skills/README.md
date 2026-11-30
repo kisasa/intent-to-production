@@ -26,7 +26,8 @@ has a skill; a skill used by two roles appears under both.
 
 - [`review-story-pr`](review-story-pr/SKILL.md) — reviewing a story's PR in
   revision rounds, then recording acceptance by resolving threads and ticking
-  the criteria trace in the PR body.
+  the criteria trace in the PR body. It names the tests worth running, reports
+  what was run, and leaves a record on the PR at each decision.
 - [`ad-hoc-story-creation`](ad-hoc-story-creation/SKILL.md) — filing a story
   for a blocker found mid-work, under a real epic, that no existing story
   covers.
@@ -66,8 +67,12 @@ revision round") for how the specialist answers a review, and
 `dispatch-worker/README.md` ("Revision rounds") with `REVISION_ROUND_CAP` and
 `REVISION_MAX_TURNS` in
 `dispatch-worker/src/workflows/dispatch-story-workflow.ts` for the round cap
-and budget. It also needs GitHub: a GitHub connector where one is attached,
-otherwise an authenticated `gh` CLI.
+and budget, and `agents/specialist.md` ("The pull request body") for the
+Testing and Risk sections it starts from. It also needs GitHub: a GitHub
+connector where one is attached, otherwise an authenticated `gh` CLI. The
+review records it leaves on each PR carry a marker line, fixed headings and
+fixed outcome words, so they can be counted across an epic's stories; change
+those only together with whatever reads them.
 
 **Nothing here is enforced by the pipeline's own code.** What is
 code-enforced (the `surface:<name>` label, the surface registry documents,
