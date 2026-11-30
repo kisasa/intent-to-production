@@ -47,6 +47,15 @@ has a skill; a skill used by two roles appears under both.
 - [`ad-hoc-epic-creation`](ad-hoc-epic-creation/SKILL.md) — setting up an
   epic for new work or a bug with no BRD behind it.
 
+## Maintaining a deployment
+
+For whoever runs a deployment of the pipeline and rolls skill changes out to
+the teams using it. This is not a role on the product team.
+
+- [`review-eval`](review-eval/SKILL.md) — after `review-story-pr` changes
+  and before the change is rolled out: grading that version against past pull
+  requests whose review records say what a human reviewer decided.
+
 ## How these differ from `skills/`
 
 The split between the two directories is about how a skill is loaded, not who
@@ -106,6 +115,13 @@ answer as a reply under the Specification agent's comment. Each keeps the
 existing limit between the roles: neither answers the other's rows. The rules
 they share are written in both, because a skill shared with a team is loaded
 on its own.
+
+`review-eval` grades `review-story-pr` rather than any story. Its answer key
+is the review records `review-story-pr` writes: it reads their marker, the
+findings table's columns and the outcome words, so a change to those in
+`review-story-pr` needs a matching change here. The framework ships no cases;
+each maintainer keeps their own list of pull requests, and the reports, outside
+this repository.
 
 **Nothing here is enforced by the pipeline's own code.** What is
 code-enforced (the `surface:<name>` label, the surface registry documents,
