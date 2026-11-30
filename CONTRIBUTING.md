@@ -140,3 +140,50 @@ after the hyphen and missed a `-XXX` placeholder, an org rule that caught a
 product name in one casing and missed the same name as a lower-case surface
 label. A rule precise enough to avoid false positives has repeatedly been
 precise enough to miss the next instance. Assume yours will be too.
+
+## Skills hold procedure; engagements hold facts
+
+A skill in this repository is used by teams on products its author never saw.
+So a skill says **what has to be accomplished and how to go about it**. It does
+not say anything that is true of only one system.
+
+**The test, for any sentence in a skill or an agent definition:** would this be
+true for another team's stack? If not, it does not belong here.
+
+What that keeps out:
+
+- a product, framework, library or tool named as the thing to use;
+- a command, an address, a port, a path or a file name from one system;
+- test data, accounts or fixtures;
+- a fact about how one system behaves, or what is retired or live in it;
+- a rule about how willing one team is to change one part of its system;
+- scripts and reference files that only work against one system.
+
+A named technology is fine as an **example**, marked as one, when the sentence
+still holds with a different example in its place.
+
+**Where the facts go instead.** A skill reads them from the team's own
+material, and asks when they are not there. Each kind of fact has a home, which
+is the home of the role that owns the decision:
+
+| The fact is about | Home |
+|---|---|
+| What the product must do, and for whom | The requirements document |
+| How the product looks, reads and behaves for a person | The design evidence, and the design issue's description |
+| How one surface is built, run, tested or changed | That surface's conventions file |
+| Something true for every team using the pipeline | This repository, as an issue first |
+
+There is no separate document for technical facts that span surfaces. A fact
+about several surfaces is written into each one's conventions file.
+
+**When a skill needs a fact it cannot find,** it asks the person, and offers to
+record the answer in its home. It does not carry the answer itself.
+
+**When you learn something on a real engagement** that every team would
+benefit from, open an issue here with every detail of the product removed. Say
+what happened and when, as "Provenance without the anchor" describes.
+
+This rule is not the one above it. "No Private References" keeps out anything
+that identifies a real team, client or person; a sentence can identify nobody
+and still be true of only one system. It is also not pattern-checked: whether
+a sentence is true of only one system is a judgment for the reviewer.

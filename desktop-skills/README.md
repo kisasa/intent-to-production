@@ -76,6 +76,13 @@ called out explicitly inside each skill, sourced from the actual dispatch
 code, not restated from memory — if that code changes, these skills need a
 matching pass.
 
+## Changing a skill
+
+A skill here is used by teams on products its author never saw, so it holds
+procedure and never one system's facts. Read "Skills hold procedure;
+engagements hold facts" in [`CONTRIBUTING.md`](../CONTRIBUTING.md) before
+editing one.
+
 ## Distributing these
 
 Claude's org skill-sharing feature is how these reach each person —
