@@ -131,6 +131,12 @@ the specialist's behavior out from under this codebase without a line
 changing here. `webhook-listener/src/activation-config.ts` follows the same
 rule: its `CLAUDE_EFFORT` is required too, with no code-level default.
 
+A model can require a newer Claude Code than the one the pinned
+`@anthropic-ai/claude-agent-sdk` bundles (SDK 0.3.N bundles Claude Code 2.1.N).
+The run then fails at its first call, and the fallback comment on the story
+names the Claude Code version that model needs; raising the SDK past it is the
+fix.
+
 ## Local git and GitHub's MCP — which does what
 
 Local git handles clone/checkout/commit/push (needed for real test execution,
