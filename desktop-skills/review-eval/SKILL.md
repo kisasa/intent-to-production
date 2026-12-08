@@ -22,7 +22,7 @@ Ask for these before anything else:
 
 ## 1. Check each case
 
-A case is usable when its pull request has a round 1 record: a comment beginning `<!-- review-record:v1 kind=round-submitted round=1 commit=<sha> -->`. A story accepted with no changes has only an `accepted` record. It is usable too, as a case where nothing should be sent back.
+A case is usable when its pull request has a round 1 record: a comment beginning `<!-- review-record:v1 kind=round-submitted round=1 commit=<sha> -->`. A story accepted with no changes has only an `accepted` record. It is usable too, as a case where nothing should be sent back. Its findings are the **Not sent** list at its end, each with the same outcome words as a findings table row, so use them as the rows below. An accepted record posted before that list existed has no rows, so everything a replay raises on it goes under **Not in the record**.
 
 For each case, read the record and take from it:
 
@@ -45,7 +45,7 @@ Tell the maintainer which cases are unusable and why (no record, or a record wit
 
 A finished pull request holds its own answers: the review comments, the specialist's replies, the fixes, and the record. The replay sees none of them. For each case, gather exactly this:
 
-- **The story as it was when the round was submitted:** its description, acceptance criteria and blocking dependencies, and the comments on its thread dated before the round 1 record. Leave out later comments.
+- **The story as it was when the round was submitted:** its description, acceptance criteria and blocking dependencies, and the comments on its thread dated before the round 1 record. Leave out later comments. A line changed at acceptance is followed by a line beginning `Changed at acceptance.` that quotes what it said before: put the old wording back and leave out that line.
 - **The pull request body, with every box unticked.** The body may have been edited since. That cannot be undone, and the report says so.
 - **The diff at the record's commit** against the pull request's base branch, and the files it touches as they stood at that commit.
 - **The conventions file of each surface the story names,** as it stood at that commit.
