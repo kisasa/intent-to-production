@@ -40,11 +40,14 @@ and frontend are separate GitHub repos that both need checking out.
 2. Clones the framework repo (`agents/`, `skills/`) and the one target surface
    repo fresh, every run — see `src/workspace.ts`. Checks out the story branch
    the tracker already assigned; does not create or repair one.
+   Then checks the sandbox's toolchain against what the repository
+   declares (see "Toolchains" below), without stopping the run.
 3. Builds a system prompt from the specialist's own `.md` definition, the
    three framework skills every specialist reads (`story-contract`,
    `epic-writing`, `tracker-writing`), and the surfaces' mandatory skills
    from `SURFACE_SKILLS`, plus an initial user message naming the story,
-   epic, branches, and surface(s). On a revision round (the `REVISION_*` vars below are set) that
+   epic, branches, and surface(s). When the toolchain check found a gap,
+   the message ends with a paragraph naming it. On a revision round (the `REVISION_*` vars below are set) that
    message is instead the revision assignment: which PR and review to answer,
    which round of how many, and to follow the definition's revision
    lifecycle. The review itself is not passed in — the specialist reads it
@@ -184,6 +187,38 @@ base image's Debian release, because an apt pin on top of that installs a
 second interpreter and leaves `python3` meaning the wrong one. A surface
 needing a different minor is a base-image decision.
 
+### The toolchain check
+
+After the clone and before the session, `src/toolchain-check.ts` reads what
+the repository declares, at its root and in each of the story's surface
+directories, and compares it with what this sandbox has:
+
+| | read from |
+|---|---|
+| Node | `package.json` `engines.node`, `.nvmrc`, `.node-version` |
+| Python | `pyproject.toml` `requires-python` and Poetry's `python`, `.python-version` |
+| .NET SDK | `TargetFramework(s)` in each `*.csproj`, `*.fsproj`, `*.vbproj` and `Directory.Build.props` under a surface's directory |
+| Java | `pom.xml`'s release or source level, Gradle's toolchain or `sourceCompatibility`, `.java-version`, `.sdkmanrc`; `mvn` or `gradle` when there is no wrapper |
+| Go | `go.mod`'s `go` line |
+| Anything else | `devcontainer.json` features, by the command each installs |
+
+It never stops a run and never installs anything. Each gap, and anything it
+could not compare (a dev container's base image, a feature it does not know),
+is named at the end of the assignment, and the specialist's definition forbids
+installing a toolchain mid-run: what is missing goes under **Not run**. The
+check is logged at `info`, each finding at `trace`. Java and Go are read even
+though the image carries neither, so a surface built on them is told before it
+starts rather than partway through.
+
+`src/toolchain-check.test.ts` includes probes of the machine it runs on. The
+image leaves test files out, so to check the probes against the image's own
+tools, mount the file in:
+
+```bash
+docker run --rm -v "$PWD/specialist-runner/src/toolchain-check.test.ts:/app/src/toolchain-check.test.ts:ro" \
+  <image> npx vitest run src/toolchain-check.test.ts
+```
+
 ### Locked-mode restore
 
 The specialist restores from committed lock files and never resolves fresh
@@ -207,7 +242,8 @@ resulting lock files committed — a change in that repository, not this one.
 - **The toolchain set is engagement-shaped.** Node, Python and .NET are here
   because the surfaces in front of this framework use them. A surface built on
   anything else needs the image extended; the two build args cover a version
-  change, not a new ecosystem.
+  change, not a new ecosystem. The toolchain check names the gap
+  before a run starts; it does not close it.
 - **No Docker, deliberately, and not coming.** The specialist cannot assume
   whatever launches it grants privileged mode or a socket mount, which is why integration and E2E execution live in
   GitHub Actions (design ledger, "Integration and E2E run in GitHub Actions").

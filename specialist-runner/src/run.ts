@@ -15,6 +15,7 @@ import { loadClaudeConfig } from "./claude-config.js";
 import { loadDispatchContext } from "./dispatch-context.js";
 import { prepareWorkspace } from "./workspace.js";
 import { buildSystemPrompt, buildUserMessage } from "./prompt.js";
+import { checkToolchain, describeToolchain, readDeclarations, sandboxTools } from "./toolchain-check.js";
 import { mcpServersFromEnv } from "./mcp-servers.js";
 import { postFallbackComment } from "./tracker-fallback.js";
 import { downloadEvidence, EVIDENCE_DOWNLOAD_CONFIG } from "./evidence/evidence-download.js";
@@ -53,7 +54,19 @@ async function main(): Promise<void> {
   runLog.trace("building system prompt from agent file + skills");
   const { systemPrompt, skills } = await buildSystemPrompt(frameworkPath, surfaceRepoPath, context);
   runLog.info(`skills inlined: ${skills.map((s) => `${s.name} (${s.source})`).join(", ")}`);
-  const userMessage = buildUserMessage(context, evidenceManifestPath);
+  // After the clone, before the session: a gap the specialist would otherwise
+  // find halfway through a run is named in its assignment instead.
+  const declarations = await readDeclarations(surfaceRepoPath, context.surfacePaths);
+  const toolchain = await checkToolchain(declarations, sandboxTools);
+  for (const finding of toolchain.findings) {
+    runLog.trace(`toolchain ${finding.problem}: ${finding.source} declares ${finding.declared} — ${finding.detail}`);
+  }
+  runLog.info(
+    `toolchain check: ${toolchain.declarationCount} declaration(s), ` +
+      `${toolchain.findings.filter((f) => f.problem !== "unchecked").length} gap(s), ` +
+      `${toolchain.findings.filter((f) => f.problem === "unchecked").length} not checked`,
+  );
+  const userMessage = buildUserMessage(context, evidenceManifestPath, describeToolchain(toolchain));
 
   runLog.info(
     `invoking Agent SDK — model=${claudeConfig.model} effort=${claudeConfig.effort} maxTurns=${context.maxTurns} ` +

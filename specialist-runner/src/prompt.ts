@@ -100,12 +100,21 @@ function describePaths(context: DispatchContext): string {
   return `Within the repository, ${parts.join("; ")}. Write only inside those directories.`;
 }
 
-export function buildUserMessage(context: DispatchContext, evidenceManifestPath: string): string {
+/**
+ * `toolchainNote` is the toolchain check's paragraph (toolchain-check.ts), or
+ * null when the sandbox has everything the repository declares. It goes in
+ * the assignment rather than the definition because it is a fact about this
+ * run's sandbox, not a rule.
+ */
+export function buildUserMessage(context: DispatchContext, evidenceManifestPath: string, toolchainNote: string | null): string {
   const surfaceLabels = context.surfaces.map((surface) => `surface:${surface}`).join(" ");
-  if (context.revision) {
-    return buildRevisionMessage(context, context.revision, surfaceLabels, evidenceManifestPath);
-  }
+  const message = context.revision
+    ? buildRevisionMessage(context, context.revision, surfaceLabels, evidenceManifestPath)
+    : buildFirstBuildMessage(context, surfaceLabels, evidenceManifestPath);
+  return toolchainNote ? `${message}\n\n${toolchainNote}` : message;
+}
 
+function buildFirstBuildMessage(context: DispatchContext, surfaceLabels: string, evidenceManifestPath: string): string {
   return `You are the Specialist described in the system prompt. Follow that definition; this message only tells you which story and where.
 
 Assignment: story ${context.storyId} — "${context.storyTitle}", under epic ${context.epicId}.

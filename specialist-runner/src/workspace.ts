@@ -9,7 +9,7 @@
  *
  * The image carries Node, Python and .NET toolchains (see the Dockerfile); a
  * surface on any other runtime needs the image extended before the specialist
- * can run its tests.
+ * can run its tests. toolchain-check.ts names such a gap in the assignment.
  */
 
 import { execFile } from "node:child_process";

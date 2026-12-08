@@ -6471,3 +6471,48 @@ architect was uncomfortable. Nothing in the skill now asks for either up
 front. What remains is the fixed row shape, with each option's cost, and the
 approval statement's list of what changes on each surface and which lines of
 the epic it rewrites.
+
+## The sandbox says what it lacks before the run starts (2026-12-08)
+
+**The observation.** On one engagement's epic of 11 stories, closed in
+December 2026, the repository's `engines` asked for Node 24 and its dev
+container was built on a Node 24 image with Terraform installed. The
+specialist image has Node 22 and no Terraform. Every specialist report on the
+epic said Terraform was missing, and each skipped the infrastructure suites;
+root lint later showed 50 infrastructure errors, and one story merged with
+infrastructure tests failing that its specialist could not run. Six review
+records say the specialist ran Node 22, so the only Node 24 runs were CI's.
+One specialist installed Terraform itself partway through a run and could not
+check the binary's signature. It is the gap the 2026-09-19 entry closed for
+Python and .NET, for the next two tools.
+
+**Rule: the runner compares what the repository declares with what the
+sandbox has, before the session starts.** `specialist-runner`'s toolchain
+check reads the repository root and each of the story's surface directories:
+Node from `engines`, `.nvmrc` and `.node-version`; Python from
+`requires-python`, Poetry's `python` and `.python-version`; the .NET SDK from
+the target frameworks in each project file under the surface; Java from the
+pom's release level, Gradle's toolchain or `sourceCompatibility`,
+`.java-version` and `.sdkmanrc`, and Maven or Gradle where no wrapper is
+carried; Go from `go.mod`'s `go` line; and everything else from
+`devcontainer.json`'s features, by the command each installs. Each gap is
+named at the end of the assignment, on a first build and a revision round
+alike. A dev container's base image and an unrecognised feature are named as
+not checked, because leaving them out would read as a match. The .NET SDK is
+read from project files rather than `global.json`, because the target
+framework is what every .NET project states.
+
+**Rule: the specialist never installs a toolchain or a tool during a run.**
+That includes a build tool fetching one for itself, as Gradle does for a
+missing JDK and Go does for a newer `go` line. What is missing goes under Not
+run with the gap as its reason, and a result on a different version says which.
+What the lock file pins — a test framework's browser, a wrapper's build tool —
+is a dependency, restored as before.
+
+**Why report rather than stop.** Most of a story's work does not need the
+missing tool, and a stopped run produces nothing to review. The check's job is
+that the specialist and the reviewer both know, from the start, what was never
+run in the sandbox.
+
+**What did not change.** The image's toolchains. The check names a gap; it
+does not close it. Providing the right tools per surface is a separate change.
