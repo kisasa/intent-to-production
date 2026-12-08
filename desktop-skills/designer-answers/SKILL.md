@@ -96,9 +96,12 @@ Keep a working draft for the epic, named by the epic's key. Ask once where worki
 
 ## Posting
 
+A reply in the thread is what starts the Specification agent, and it reads the epic as it stands when it starts. So the comment is always the last thing you do. Anything edited after it lands while the agent is already running, and the agent works from what was there before.
+
 - Post nothing until the designer approves. Each post needs its own approval.
 - Write the reply by row number, since the Specification agent matches answers to rows that way. State that the designer is answering as the designer, so the gate clears.
-- Check the epic body against the reply and include the changes it needs.
-- Post the approved text exactly, as a reply under the Specification agent's comment. Read that comment's id from the thread.
-- After posting, re-read the issue, and tell the designer what was posted and what happens next.
+- **List every edit the reply implies, and make them yourself, before the comment.** Check the epic body against the reply: the lines it changes are yours to edit, since the Specification agent never edits an epic body. So are sibling epics or stories, and documents. The map document is the one exception: it is the agent's, and the reply asks it for those changes. Show the list beside the reply, so one approval covers both.
+- **Then apply the edits.** Re-read each thing first, since someone may have changed it while you worked, and re-read it after, to confirm it says what was approved. Name in the reply what you already changed, so the reply and the epic agree.
+- **Post the comment last,** with the approved text exactly, as a reply under the Specification agent's comment. Read that comment's id from the thread.
+- **After posting, re-read the issue and report only:** what was posted, what was edited, and what happens next. Edit nothing once the comment is up. A change you find later is its own round: approved, applied, and ended with its own comment.
 - If a decision should stand for every later epic, say so. It becomes a standing rule only when the designer writes it into the design issue's description.

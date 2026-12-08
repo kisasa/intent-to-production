@@ -22,7 +22,7 @@ These rules come from the dispatch code, not from convention. If that code chang
 
 Use whatever connectors the session has, and fall back to the command line for anything they can't do. Check what's available before step 1. A connector's tools may be listed only by name until you load them, so search for them rather than assuming they're missing.
 
-- **Linear:** use the Linear connector to read the issue and its comments. If there's no connector, ask the user to paste the story and the agent's completion comment. Don't guess at the criteria.
+- **Linear:** use the Linear connector to read the issue and its comments. In step 8 it also changes the lines of the story an accepted departure no longer matches. If there's no connector, ask the user to paste the story and the agent's completion comment. Don't guess at the criteria.
 - **GitHub:** if a GitHub connector is available, use it to read the PR, its diff, files, reviews and comments. Also use it to create the pending review, add inline comments to it, and edit the PR body. For example, the official GitHub server has `pull_request_read`, `pull_request_review_write` and `add_comment_to_pending_review`. Tool names vary between servers, so match on what each tool does.
 - **The `gh` CLI covers the rest.** Use it when there's no GitHub connector, when a connector call fails, or for steps a connector usually lacks:
   - resolving review threads, which needs the GraphQL `resolveReviewThread` mutation
@@ -55,7 +55,7 @@ A story that needs no changes gets the third record only.
 - **Write it from the conversation.** The reviewer has already said what they want and why. Don't ask them to restate it. Ask only when a reason is missing: "You dropped the rename. Why?"
 - **Record decisions, never open questions.** Nothing is posted before the reviewer has decided.
 - **Post it under an approval the reviewer already gives.** Show each record beside the thing they are approving anyway: the draft, your report, the ticks. Don't ask a second time.
-- **Start with the marker line,** then the heading: `<!-- review-record:v1 kind=round-submitted round=1 commit=<head-sha> -->`. `kind` is `round-submitted`, `round-returned` or `accepted`. `commit` is the head commit the decisions were made against.
+- **Start with the marker line,** then the heading: `<!-- review-record:v1 kind=round-submitted round=1 commit=<head-sha> -->`. `kind` is `round-submitted`, `round-returned` or `accepted`. `round` is the round the record is about; on the accepted record it is the number of rounds used, `0` when there were none. `commit` is the head commit the decisions were made against.
 - **Keep the headings, the marker and the outcome words exactly as written here.** The records are read across an epic's stories when the epic is closed, and they can only be counted if they match.
 - **Don't reconstruct what you didn't see.** If an earlier moment's record is missing, for example because a session ended first, say so in the next record and carry on.
 
@@ -90,7 +90,7 @@ When the reviewer chose between fixes, add a **Choices** list under the table. F
 - each acceptance criterion, and whether it was checked by reading the code and its test or by running it;
 - the rounds used;
 - anything still marked **Later round**, with its final outcome;
-- any departure from the story accepted as is.
+- **Not sent:** every finding from step 3 that no round carried, one line each, with its kind, its outcome (**Wrong**, **Intentional** or **Not worth a round**) and the reviewer's reason. A departure from the story accepted as is goes here too. For each one, say whether the story's text was changed and quote the new line, or say why it was left as it is. When no round was needed, this is the only place those findings are kept.
 
 ## What was run
 
@@ -99,7 +99,8 @@ Alongside your findings, report two facts about the story. They are what a revie
 **1. What was run, by whom, and the result.** The specialist cannot run every level of test everywhere, and a reviewer usually runs only some of the tests. So:
 
 - **Always name the tests worth running for this story:** the tests it added, the existing tests that exercise the code it changed, and any level the specialist reported as not run. Ask the reviewer to run them. They decide. Record what they chose not to run, and why.
-- **Every result states its scope and its source:** the new tests, related existing tests, or the full suite; run by the specialist or by the reviewer; and against which commit. "All passing" with no scope is not a result.
+- **Every result states its scope and its source:** the new tests, related existing tests, or the full suite; run by the specialist, the reviewer or CI; and against which commit. "All passing" with no scope is not a result.
+- **A CI run on the commit counts as a run.** Read its counts from the job's log, not only its status, and name any test that passed only on a retry, and whether the story added it. A green check can hide a flaky test. Compare what CI ran with the specialist's **Not run** list, and say which of those items it covered.
 - **Not run is a result too.** Say plainly which tests were written and have never been executed, and why.
 - **Every run the reviewer makes gets a screenshot,** passing or not. They add it to the pull request and the record points to it. You record the counts as text beside it.
 - **Anything less than every test passing needs a reason before the story is accepted.** Name the tests that failed and give the reviewer's reason in a sentence. These are carried forward and checked again when the epic is closed.
@@ -110,7 +111,7 @@ Alongside your findings, report two facts about the story. They are what a revie
 
 ## 1. Gather
 
-- **Read the Linear issue:** description, numbered acceptance criteria, fringe cases, scope boundary and references. Also read its comments, especially the agent's completion comment, which maps each criterion to code and tests. The PR is in the issue's attachments.
+- **Read the Linear issue:** description, numbered acceptance criteria, fringe cases, scope boundary and references. Also read its comments, especially the agent's completion comment, which maps each criterion to code and tests, and ends with its **Questions and assumptions**. The PR is in the issue's attachments.
 - **Read the PR:** its base and head branches, CI status, and its body. The body lists each acceptance criterion as a checkbox, with the agent's evidence under it. After the criteria it has two sections from the specialist: **Testing** (what it ran, and what it wrote and could not run) and **Risk** (the specific things about this change a reviewer should look at first). If either section is missing, say so and work from the completion comment.
 - **Read the diff:** read the non-test source diff in full. For tests, list the test names, and read a test body only when you need to know what it asserts.
 - **Read the cited rules:** read the parts of the repo's conventions and ADRs that the story cites, such as error codes, data access and logging.
@@ -126,14 +127,14 @@ Do this before reviewing, and again before planning each later round. Sibling st
 
 ```bash
 gh api repos/OWNER/REPO/compare/<base>...<head-branch> --jq '{behind_by, ahead_by}'
-gh pr view N --repo OWNER/REPO --json mergeable,mergeStateStatus
+gh api repos/OWNER/REPO/pulls/N --jq '{mergeable, mergeable_state}'
 ```
 
-If `behind_by` is 0, say so in one line and carry on. Otherwise, stop and suggest the user update the branch locally. Give the commits it's behind by, whether GitHub expects conflicts (`mergeable: CONFLICTING`), and the commands:
+If `behind_by` is 0, say so in one line and carry on. Otherwise, stop and suggest the user update the branch locally. Give the commits it's behind by, whether GitHub expects conflicts (`mergeable: false`, `mergeable_state: dirty`), and the commands:
 
 ```bash
 git fetch origin
-gh pr checkout N --repo OWNER/REPO        # or: git switch <head-branch> && git pull --ff-only
+git switch <head-branch> && git pull --ff-only
 git merge origin/<base>                   # merge, never rebase
 # resolve any conflicts, then run the surface's tests (its CONVENTIONS.md says how)
 git push origin <head-branch>
@@ -163,12 +164,14 @@ Then check, in this order:
 
 1. **Acceptance criteria.** For each criterion, find the code and a test that proves it.
 2. **Correctness.** Look for races, wrong status codes or problem types for edge cases, and missing clean-up. Write each finding as a concrete failure scenario: these steps lead to this wrong result.
-3. **Departures from the story or conventions.** Present each as a decision for the user, not as a bug. The code often has a good reason.
+3. **Departures from the story or conventions.** Present each as a decision for the user, not as a bug. The code often has a good reason. When the user accepts one that changes what a requirement, acceptance criterion or fringe case in the story says, draft the new wording of that line too. It is applied in step 8.
 4. **Duplication.** Compare against existing code, not just within the diff, because agents often copy a helper from a neighbouring resource. Also look for work-arounds that belong in a shared helper, near-duplicate types and unused fields.
 5. **Naming and readability.** Present naming as a table: current name, problem, suggestion.
 6. **What was run.** Name the tests worth running for this story and ask the reviewer to run them. Work out from the diff whether any existing test was modified or deleted. Report both facts.
 
 Before suggesting a fix, check it against the existing tests. An obvious fix can break a valid test, and the suggestion then needs refining. Before suggesting a rename, check the surrounding code. Consistency with existing names beats a locally better name.
+
+Bring the specialist's **Questions and assumptions** to the reviewer with the findings, each in a line, with your view. A question about what a surface's `CONVENTIONS.md` should say is the architect's to answer: say so, and suggest the reviewer passes it on. Never edit a conventions file from this skill.
 
 Report briefly what's good too, and whether you'd accept the PR as is. If the reviewer accepts it with no changes, go to step 8. The accepted record is then the only record this PR gets.
 
@@ -238,6 +241,14 @@ Acceptance is recorded in two places on the PR:
 Do both only after CI passes on the new head, and with the user's OK. Ask once per round: "Resolve these threads and tick these criteria?" When ticking, change only the checkbox lines. Diff the body before and after to make sure.
 
 When the last criterion is ticked, post the accepted record. Show it with that final question, so the one OK covers the ticks and the record.
+
+**Then bring the story's text into line with what was accepted.** A departure the reviewer accepted as is still leaves the story saying the old thing, and the next reader of the story — the epic close, a story that builds on this one, someone new to the epic — finds a requirement the code doesn't meet. So the same final question also covers the new wording you drafted in step 3 for each such line. With the user's OK, after the accepted record is posted:
+
+- change only those lines of the Linear story;
+- under each changed line, add one line that keeps the old wording: `Changed at acceptance. It said: "<the old line>". See the review record, <link to the accepted record>.`;
+- read the story before and after, and diff the two, as for the PR body. Nothing else in it may move.
+
+The story's text is the human's. The specialist never edits it, and you change it only with this OK. A departure the story shouldn't take on, for example one a later story will undo, is left as it is, with the reason in the accepted record. With no Linear connector, give the user the new lines to paste.
 
 The PR is ready to approve when every box is ticked, every thread is resolved and CI is green. If any test the reviewer or the specialist ran is failing, it also needs the reviewer's reason on record first. Approving, squash-merging the story into its epic branch and moving the Linear issue to Done are the user's steps. Remind them, but don't do these steps yourself.
 

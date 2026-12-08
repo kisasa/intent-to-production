@@ -411,6 +411,18 @@ resolution. When that happens, re-add the relevant awaiting-label. The label
 reflects whether that reviewer currently has outstanding rows. It is not a
 one-time event.
 
+**An answer that points to a source does not resolve the row.** "Take the path
+from the reference repository", "as the specification says", "see the other
+team's document": a row answered that way is still at `confirm`, because
+nobody yet knows what the source says, and decomposition would write a story
+that sends the specialist to find out. If you can read the source, read it,
+and put back to the architect what it says in the row's own terms — where the
+file lives, the values it requires, what it implies for each criterion — for
+them to confirm or correct. If you cannot read it, ask them to state what it
+says. Either way the row resolves on their answer, never on the pointer, and
+never on your reading alone. Where the source disagrees with the epic, say
+so in the same follow-up.
+
 If any row remains unresolved, a resolution raises a new touchpoint, or the
 designer identifies a missing behavior, ask a targeted follow-up or add the
 row and update the document. A targeted follow-up carries one concern. A

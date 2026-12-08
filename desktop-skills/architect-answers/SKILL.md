@@ -42,6 +42,8 @@ If a draft file exists for this epic (see "The draft file"), read it before anyt
 
 The last two are debts. A row may be settled without the architect only on **read** or **run**.
 
+**A pointer to a source is a debt too, even in the architect's own words.** "Take the path from the reference repository" or "the specification covers it" is **said**, but it says where the answer is, not what it is. Read the source the row depends on — a specification, an outside repository, another team's document — and bring back what it says in the row's own terms: where a file lives, what it must contain, the values it requires, how a criterion would be tested. The row is settled when the architect confirms that, and the claim is then **read**, with the source and where in it. If the source cannot be read, or it disagrees with the epic, the row stays open as a question for the architect. Otherwise the specialist is the first to open the source, and finds out there that the story is wrong.
+
 ## The epic in progress
 
 - Find the epic this one depends on or could collide with. Check its branch for what is actually built, not what its issue says.
@@ -128,8 +130,11 @@ Write each decision into it as it is made, with what confirmed it. A long sessio
 
 ## Posting
 
+A reply in the thread is what starts the Specification agent, and it reads the epic as it stands when it starts. So the comment is always the last thing you do. Anything edited after it lands while the agent is already running, and the agent works from what was there before.
+
 - Post nothing until the architect approves. Each post needs its own approval.
 - Write the reply by row number, since the Specification agent matches answers to rows that way. State that the architect is answering as the architect, so the gate clears.
-- Include the changes the epic body needs, so the reply and the epic agree.
-- Post the approved text exactly, as a reply under the Specification agent's comment. Read that comment's id from the thread. Never type it from memory.
-- After posting, re-read the issue. Someone may have edited it while you worked. Tell the architect what was posted, where, and what happens next.
+- **List every edit the reply implies, and make them yourself, before the comment.** That is the epic body's lines the reply changes (the Specification agent never edits an epic body), sibling epics or stories, and documents. The map document is the one exception: it is the agent's, and the reply asks it for those changes. Show the list beside the reply, so one approval covers both.
+- **Then apply the edits.** Re-read each thing first, since someone may have changed it while you worked, and re-read it after, to confirm it says what was approved. Name in the reply what you already changed, so the reply and the epic agree.
+- **Post the comment last,** with the approved text exactly, as a reply under the Specification agent's comment. Read that comment's id from the thread. Never type it from memory.
+- **After posting, re-read the issue and report only:** what was posted, where, what was edited, and what happens next. Edit nothing once the comment is up. A change you find later is its own round: approved, applied, and ended with its own comment.

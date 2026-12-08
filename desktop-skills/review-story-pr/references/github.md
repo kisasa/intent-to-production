@@ -2,14 +2,29 @@
 
 Replace `OWNER/REPO` and `N` (the PR number) throughout. These commands use `gh` authenticated as the reviewer.
 
+Every command here calls GitHub's REST API through `gh api`, except the two for review threads. `gh pr view`, `gh pr checks`, `gh pr edit` and `gh pr comment` all go through GitHub's GraphQL API, which some environments block, so they are not used. Resolving a thread has no REST equivalent: if GraphQL is blocked, say so and ask the user to resolve the threads on GitHub.
+
 ## PR overview
 
 ```bash
-gh pr view N --repo OWNER/REPO --json title,baseRefName,headRefName,headRefOid,state,files,statusCheckRollup
-gh pr checks N --repo OWNER/REPO
+gh api repos/OWNER/REPO/pulls/N --jq '{title, state, base: .base.ref, head: .head.ref, head_sha: .head.sha, mergeable, mergeable_state}'
+gh api repos/OWNER/REPO/pulls/N/files --paginate --jq '.[] | {filename, status, additions, deletions}'
+gh api repos/OWNER/REPO/commits/<head-sha>/check-runs --jq '.check_runs[] | {id, name, status, conclusion}'
 ```
 
-`gh pr checks` exits with 8 while checks are pending.
+A check is still running while its `status` is not `completed`. `mergeable` is `null` until GitHub has worked it out; ask again a few seconds later. `mergeable_state: dirty` means the merge has conflicts.
+
+## Read a CI job's log
+
+A green check says nothing about counts or retries, so read the log (see "What was run" in the skill). For a GitHub Actions check, the check run's `id` above is the job id:
+
+```bash
+gh api --allow-escape-sequences repos/OWNER/REPO/actions/jobs/<job-id>/logs \
+  | sed -E 's/\x1b\[[0-9;]*[A-Za-z]//g' > job.log
+grep -nE 'passed|failed|skipped|retr(y|ied)|flaky' job.log
+```
+
+The words a test runner uses for counts and retries vary. Read the summary lines around the matches rather than trusting the pattern.
 
 ## Diff since the last reviewed commit
 
@@ -78,6 +93,13 @@ gh api graphql -f query='{repository(owner:"OWNER",name:"REPO"){pullRequest(numb
   --jq '.data.repository.pullRequest.reviewThreads.nodes[]'
 ```
 
+If GraphQL is blocked, the replies can still be read through REST, grouped by the comment they answer. Only whether a thread is resolved is missing:
+
+```bash
+gh api repos/OWNER/REPO/pulls/N/comments --paginate \
+  --jq '.[] | {id, in_reply_to_id, path, user: .user.login, body}'
+```
+
 Resolve one thread:
 
 ```bash
@@ -89,11 +111,11 @@ gh api graphql -f query='mutation{resolveReviewThread(input:{threadId:"PRRT_..."
 The body lists criteria as `- [ ] **<n>. ...**`. Change only the lines for the chosen criteria, and diff before posting:
 
 ```bash
-gh pr view N --repo OWNER/REPO --json body --jq .body > body.md
+gh api repos/OWNER/REPO/pulls/N --jq .body > body.md
 sed -E 's/^- \[ \] \*\*(3|4|7)\. /- [x] **\1. /' body.md > body-new.md
 diff body.md body-new.md
-gh pr edit N --repo OWNER/REPO --body-file body-new.md
-gh pr view N --repo OWNER/REPO --json body --jq .body | grep -E '^- \[.\] \*\*[0-9]+\.'
+gh api repos/OWNER/REPO/pulls/N --method PATCH -F body=@body-new.md --jq .html_url
+gh api repos/OWNER/REPO/pulls/N --jq .body | grep -E '^- \[.\] \*\*[0-9]+\.'
 ```
 
 To untick, swap the pattern: `s/^- \[x\] \*\*(4)\. /- [ ] **\1. /`.
@@ -103,8 +125,8 @@ To untick, swap the pattern: `s/^- \[x\] \*\*(4)\. /- [ ] **\1. /`.
 Write the record to a file and post it as an ordinary PR comment. The first line is the marker, the second the heading.
 
 ```bash
-gh pr view N --repo OWNER/REPO --json headRefOid --jq .headRefOid      # the commit for the marker
-gh pr comment N --repo OWNER/REPO --body-file record.md
+gh api repos/OWNER/REPO/pulls/N --jq .head.sha      # the commit for the marker
+gh api repos/OWNER/REPO/issues/N/comments -F body=@record.md --jq .html_url
 ```
 
 To see which records a PR already has:

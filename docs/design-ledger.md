@@ -6298,3 +6298,156 @@ the architect does, through the skill. The check compares dates and a list and
 does not judge content. Dispatch, the specialist and every developer-facing
 skill ignore the footer, and a story already decomposed is never held by it.
 No new label or status.
+
+## A review record keeps what no round carried, and an accepted departure changes the story (2026-12-07)
+
+**The observation.** `review-story-pr` was run with its review records and the
+specialist's Testing and Risk sections on a real story for the first time on
+1 December 2026. The story was accepted with no rounds, and the run showed
+where the skill left the session to invent. A duplication finding the reviewer
+chose not to send had no place in the accepted record and went under a heading
+the skill does not define. The marker's `round` on that record was written as
+`0` with nothing saying it should be. CI's check was green, and only its log
+showed one test that passed on a retry; it had also run three of the four
+things the specialist reported as not run. The specialist's **Questions and
+assumptions** held a candidate addition to a conventions file, and the skill
+never asked for them to be read. And posting the record failed where GitHub's
+GraphQL API was blocked, because `gh pr comment` and `gh pr view` use it.
+
+On one engagement's epic closed in December 2026, 3 of 11 stories had a
+departure accepted at review — a broader rule for refused HTTP methods, one
+more fenced field, a page judged on its intent rather than its letter. Each
+was recorded correctly, and each story still said the old thing, so the
+epic-close check had to find the review record before it could tell whether
+the system or the story was wrong.
+
+**Rule: the accepted record ends with Not sent.** Every finding no round
+carried, one line each, with its kind, its outcome (Wrong, Intentional or Not
+worth a round) and the reviewer's reason. Departures accepted as is go there
+too. On a story accepted with no rounds it is the only place those findings
+survive, and the records are counted at epic close only if they share
+headings. `round` on the accepted record is the number of rounds used, `0`
+when there were none.
+
+**Rule: CI is a source of a run, read from its log.** Counts come from the
+job's log, not its status; a test that passed only on a retry is named, with
+whether the story added it; and what CI ran is compared with the specialist's
+Not run list.
+
+**Rule: the specialist's questions reach the reviewer.** Each is brought with
+the findings. One about what a conventions file should say is the architect's,
+and the skill says so and never edits the file.
+
+**Rule: an accepted departure changes the story's text.** In step 3 the skill
+drafts the new wording of any requirement, criterion or fringe case the
+departure no longer matches. The final acceptance question covers it with the
+ticks and the record; with that OK, only those lines change, each followed by a line that
+quotes what it said before and points to the accepted record, and the story
+is diffed before and after. Keeping the old wording is what lets `review-eval`
+put the story back as the reviewer first saw it.
+The accepted record says, for each departure, whether the story changed and
+quotes the new line. A departure a later story will undo is left out, with the
+reason in the record. The specialist still never edits a story: its text is
+the human's, and the change is approved with the acceptance, as the ticks are.
+
+**Rule: the skill's GitHub commands use the REST API.** Every `gh pr`
+subcommand in its reference went through GraphQL, so the whole reference moved
+to `gh api` REST calls, each run against a real pull request first. Listing
+and resolving review threads stay on GraphQL, which has no REST equivalent for
+resolution; where it is blocked the skill says so and the user resolves them
+on GitHub.
+
+**Rule: `review-eval` follows both.** It reads an accepted-only case's Not
+sent list as its findings rows, and restores any line changed at acceptance
+before a replay.
+
+**What did not change.** The record headings, the outcome words, the round
+tables, the order of the steps, the specialist, and the pipeline. Records
+already posted keep their headings.
+
+## A screen story's test doubles belong to the story it depends on (2026-12-07)
+
+**The observation.** On one engagement's epic in December 2026, a client-layer
+story wrote its test doubles from the service's contracts. Two screen stories
+built in parallel after it needed scenarios it did not have: ids that had to
+pair across two clients, and a mocked search that matched the way the service
+does. Each altered the mocked answers in its own specs to get by, which that
+surface's conventions forbid. The reviewer accepted both rather than spend a
+round and filed a story after decomposition to add the scenarios and remove
+the stand-ins. Four stories touched the doubles, and nothing in the
+decomposition had given them an owner.
+
+**Rule: the doubles a screen needs are part of its "Backed by" dependency.**
+Decompose names each scenario in the screen story's requirements and puts it
+in the scope of the client-layer story the screen story already depends on,
+looking hardest for cross-client cases and doubles that must behave as the
+service does. The checkpoint names these scenarios beside the collision
+edges, so the human sees them before anything is built.
+
+**Rule: the screen story's scope boundary forbids the stand-in.** It neither
+adds nor alters a double's answers in its own specs, and reports a missing
+scenario as a gap in the client-layer story. The rule is written into the
+story because the specialist reads the story, not Decompose's definition; a
+rule only in the definition would not reach the one place it applies.
+
+**What did not change.** Whether a surface tests against doubles, and where
+they live, is still its conventions spec's answer. No new story type, label
+or status.
+
+## A row that points to a source is not resolved until the source is read (2026-12-07)
+
+**The observation.** On one engagement's epic in December 2026, an API map row
+deferred a file's location and format to an external specification's
+reference repository. The row counted as resolved and a story was written
+from it. The specialist was the first to open the repository, and it
+disagreed with the story on four points: where the file lives, whether a
+second discovery file was needed, how one criterion could be tested, and two
+required values the story never named. The story was reported blocked twice
+on the same questions; the answers came about 45 hours after the first
+report, and the story then moved to a different surface.
+
+**Rule: a pointer is not an answer, at each of the three places that could
+catch it.** In `architect-answers`, a pointer in the architect's own words is
+a debt like **from the map** or **inferred**: the skill reads the source,
+brings back what it says in the row's terms, and the row settles on the
+architect confirming that, as **read**. The Specification agent, which is what
+applies `spec:resolved`, keeps such a row at `confirm` and puts the source's
+content back to the architect, read by itself where it can be or asked for
+where it cannot; the row resolves on the architect's answer, never on the
+pointer and never on the agent's reading alone. Decompose treats a row that
+defers to a source with nothing recorded from it as unresolved and sends it
+back, rather than writing a story that tells the specialist to find the
+answer.
+
+**Why not the specialist.** The cost lands on the story, but the cause is the
+row being marked resolved before anyone knew what it said. A rule for the
+specialist would move the same stop somewhere else.
+
+## The answer skills edit first and comment last (2026-12-07)
+
+**The observation.** On one engagement's epic on 5 December 2026, the
+architect's round-two reply was posted, and only then were its follow-up
+edits listed: the epic body's scope and definition of done, and one line on a
+sibling epic. The reply had already woken the Specification agent, which
+started from the old body; its run never saw the edits, and they could not be
+made safely until it finished. Both answer skills' `## Posting` sections put
+the comment first and the re-read and any edits after it.
+
+**Rule: the thread comment is always the last action.** Every direct edit the
+reply implies — the epic body, sibling epics or stories, documents — is
+listed beside the reply, approved with it, applied and re-read, and only then
+is the comment posted. The map document is the one exception, because it is
+the Specification agent's to regenerate. After posting, the skill re-reads
+and reports and edits nothing; a later change is its own round, ending with
+its own comment.
+
+**A premise corrected.** The issue that raised this said the agent patches the
+epic body and that a concurrent edit would make its patch fail. It does not:
+the Specification agent never edits an epic body. The cost is the stale read,
+not a write conflict, and it is why every epic-body change the reply implies
+is the skill's to make directly rather than the reply's to ask for.
+
+**Checked and left alone.** `review-story-pr` posts on pull requests, where no
+comment starts anything; a revision round starts only on a Request changes
+review, which the user submits. `epic-close` posts on an epic that carries no
+awaiting label, and no lane wakes on such a comment.

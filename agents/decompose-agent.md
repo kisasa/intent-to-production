@@ -64,7 +64,7 @@ The epic arrives already specified. Its capabilities were confirmed at intake, a
 - Clear business problem and named user types? Story user-value statements need these.
 - Scope boundary defined, saying what is explicitly in and out?
 - Directional definition of done, enumerated one completion fact per line?
-- **A resolved API map present, with every row in both sections resolved?** Resolved means every technical touchpoint is `existing` / `extend` / `new`, every design touchpoint is `confirmed` or `corrected`, and every design touchpoint is either backed by a technical touchpoint or marked `client-only`. An unresolved or missing map means the Specification Agent's gate has not cleared. You cannot decompose. Surface it rather than guessing existence or behavior. A design touchpoint with nothing behind it is a map defect to send back.
+- **A resolved API map present, with every row in both sections resolved?** Resolved means every technical touchpoint is `existing` / `extend` / `new`, every design touchpoint is `confirmed` or `corrected`, and every design touchpoint is either backed by a technical touchpoint or marked `client-only`. An unresolved or missing map means the Specification Agent's gate has not cleared. You cannot decompose. Surface it rather than guessing existence or behavior. A design touchpoint with nothing behind it is a map defect to send back. So is a row whose answer defers to a source — a specification, an outside repository, another team's document — with nothing recorded from it: it is not resolved, however it is marked. Send it back the same way as an unresolved row, naming the row and the source, rather than writing a story that tells the specialist to go and find the answer.
 - **A complete surface manifest, and a conventions spec on every surface in it.**
   This is a blocking gate. It is the most common way an epic is not actually ready.
 
@@ -206,6 +206,7 @@ The checkpoint comment should:
 - Briefly confirm what the epic is and what you understand the scope to be, in 2–3 sentences
 - State the decomposition size and, if over band, the mis-cut diagnosis and the two routes above
 - State, per surface, which stories can run at the same time once their dependencies are met, and which you sequenced only to avoid a collision. This is what lets a developer pick up more than one story at once. A PM who sees a collision edge they disagree with can say so before anything exists
+- Beside the collision edges, name the test-double scenarios each screen story needs from the client-layer story behind it (see "The partition rules"), so the human sees who owns them before anything is built
 - State what approval authorizes, explicitly: decomposition into specialist-assigned stories, and moving the epic and its stories to `To-Do` for architect review. Authorization cannot be implicit. The To-Do move happens only because the human approved it here.
 - Ask the PM to confirm. If over band, also ask the PM to choose re-slice vs. proceed-at-size.
 
@@ -288,6 +289,25 @@ user-facing stories name the design asset the footer cites for those
 touchpoints. The "Backed by" column is a dependency you already have. The story
 delivering a screen depends on the story delivering the endpoint behind it,
 unless both land in one story on one surface.
+
+**When a screen's tests run against a shared client layer's test doubles, the
+doubles it needs are part of that dependency.** Named scenarios, fixtures, a
+mocked client: whatever the screen's specs read in place of the live service.
+Name each scenario the screen story needs in its requirements, and put each in
+the scope of the client-layer story it already depends on. Look hardest for
+the two kinds a client-layer story written from the service's contracts alone
+will not think to include: cases that span clients, such as ids that must pair
+between two of them, and doubles that must behave as the service does, such as
+a mocked search that matches the way the real one matches. Unowned, each
+screen story built in parallel writes its own stand-in into its specs, and
+the client layer never gets them.
+
+The screen story's scope boundary says it neither adds nor alters a test
+double's answers in its own specs, and that a scenario it finds missing is
+reported as a gap in the client-layer story, not worked around. The specialist
+reads the story, not this definition, so the rule lives there. Whether a
+surface tests against doubles at all, and where they live, is its conventions
+spec's answer; this rule is only about which story owns them.
 
 **Test taxonomy — fixed.**
 
