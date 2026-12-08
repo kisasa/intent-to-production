@@ -6451,3 +6451,23 @@ is the skill's to make directly rather than the reply's to ask for.
 comment starts anything; a revision round starts only on a Request changes
 review, which the user submits. `epic-close` posts on an epic that carries no
 awaiting label, and no lane wakes on such a comment.
+
+## The architect is no longer asked about size and limits up front (2026-12-08)
+
+**The observation.** `architect-answers` opened every session by asking the
+architect how big they expected the epic to be and what they did not want
+touched (2026-11-30, "Answering an API map has a fixed meaning for 'ready'").
+In use, the architect found the two questions not useful in practice.
+
+**Rule: the skill starts with what the epic is, then settles rows.** The step
+asking the two questions is gone, and with it the instruction to build every
+option inside the answers and the approval statement's line setting what the
+architect expected beside what the reply changes.
+
+**What this gives up.** The questions answered two observations from the
+2026-11-30 run: a limit that arrived after the options were laid out, so one
+question was decided four times, and a reply's size stated only once the
+architect was uncomfortable. Nothing in the skill now asks for either up
+front. What remains is the fixed row shape, with each option's cost, and the
+approval statement's list of what changes on each surface and which lines of
+the epic it rewrites.

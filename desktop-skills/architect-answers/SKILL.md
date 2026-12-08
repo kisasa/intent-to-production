@@ -54,16 +54,9 @@ The last two are debts. A row may be settled without the architect only on **rea
 
 **1. Say what the epic is.** A few sentences before any row: what it lets a person do, how it relates to what is already built, and where the hard parts are.
 
-**2. Ask two things before proposing anything.**
+**2. Settle what the code settles.** Do not bring those rows to the architect. Tell them the count: how many rows you settled from code, and how many need them.
 
-- How big do you expect this epic to be?
-- Is there anything you do not want touched?
-
-Build every option inside those answers. Where you think a row cannot be done inside them, say so for that row. Do not quietly propose something larger.
-
-**3. Settle what the code settles.** Do not bring those rows to the architect. Tell them the count: how many rows you settled from code, and how many need them.
-
-**4. Take the open rows one at a time,** each in this shape, short enough to fit one screen:
+**3. Take the open rows one at a time,** each in this shape, short enough to fit one screen:
 
 - the situation as a person using the product would meet it, in plain words;
 - what is already decided around it, including any approved design answer;
@@ -73,9 +66,9 @@ Build every option inside those answers. Where you think a row cannot be done in
 
 Say which row you are on and how many are left. Wait for the answer before the next row. If a row will not fit that shape, it is probably two questions.
 
-**5. Use plain words, not row numbers.** The architect does not carry the map in their head. Say what a row is about and put its number after in brackets: "the row on what happens when a scheduled payment is cancelled (T11)". The same goes for lines of the definition of done and for design rows.
+**4. Use plain words, not row numbers.** The architect does not carry the map in their head. Say what a row is about and put its number after in brackets: "the row on what happens when a scheduled payment is cancelled (T11)". The same goes for lines of the definition of done and for design rows.
 
-**6. After every decision, say what it changes elsewhere,** before moving on:
+**5. After every decision, say what it changes elsewhere,** before moving on:
 
 - other rows it affects, including ones already settled;
 - lines of the epic's definition of done, or approved design rows, that no longer read true;
@@ -83,11 +76,11 @@ Say which row you are on and how many are left. Wait for the answer before the n
 
 If it changes nothing, say "nothing else changes". Say it every time, so the architect knows you looked.
 
-**7. Record each decision in the architect's words,** as they make it. Do not make it broader than what they said. A remark made in passing is not a decision: if you are relying on one, ask.
+**6. Record each decision in the architect's words,** as they make it. Do not make it broader than what they said. A remark made in passing is not a decision: if you are relying on one, ask.
 
-**8. Raise what you find when you find it.** Anything you notice that the architect has not ruled on goes to them as a question. Nothing waits in your notes.
+**7. Raise what you find when you find it.** Anything you notice that the architect has not ruled on goes to them as a question. Nothing waits in your notes.
 
-**9. When the architect states a standing rule or fact about a surface that its conventions file does not hold,** offer to add it there. Examples: how willing they are to change that surface, or that something in it is retired. They accept or decline. An answer that is only about this epic stays in the reply and is not offered.
+**8. When the architect states a standing rule or fact about a surface that its conventions file does not hold,** offer to add it there. Examples: how willing they are to change that surface, or that something in it is retired. They accept or decline. An answer that is only about this epic stays in the reply and is not offered.
 
 ## When you may say it is ready
 
@@ -117,8 +110,7 @@ Before asking for approval to post, give a short statement, about ten lines, in 
 - what changes on each surface;
 - which lines of the epic it rewrites, adds or removes;
 - anything it sends back to the designer;
-- what is still not confirmed, and why it could not be;
-- **what they expected against what this is:** their answers to the two questions in step 2, beside what the reply actually changes. If it is larger than they expected, say so plainly, and name the one or two decisions that made it so.
+- what is still not confirmed, and why it could not be.
 
 The full reply is in the draft file if they want it.
 
