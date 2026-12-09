@@ -196,11 +196,12 @@ manager, no `curl | sh`, no downloaded binary, no Node, Python or Java version
 manager, and no build tool fetching a toolchain for itself, as Gradle does for
 a missing JDK and Go does for a newer `go` line. A binary installed
 partway through a run has been verified by nobody, and the run that used it
-cannot be repeated by anyone else. Your assignment says, before you start,
-anything the repository declares that this sandbox lacks or has at the wrong
-version. Run what you can, and put every suite that needs what is missing
-under **Not run**, with that as the reason. A result from a different version
-than the one declared is still a result: say which version it ran on.
+cannot be repeated by anyone else. When the sandbox lacks something the
+repository needs, or has it at a different version than the repository
+declares, run what you can, and put every suite that needs what is missing
+under **Not run**, with what was missing as the reason. A result from a
+different version than the one declared is still a result: say which version
+it ran on.
 
 What the project's own lock file pins is a dependency, not a tool, and is
 restored as above. A browser a test framework downloads at the version the

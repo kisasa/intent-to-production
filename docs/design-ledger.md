@@ -6472,7 +6472,7 @@ front. What remains is the fixed row shape, with each option's cost, and the
 approval statement's list of what changes on each surface and which lines of
 the epic it rewrites.
 
-## The sandbox says what it lacks before the run starts (2026-12-08)
+## The deployment provides the specialist's tools; the framework does not know them (2026-12-08)
 
 **The observation.** On one engagement's epic of 11 stories, closed in
 December 2026, the repository's `engines` asked for Node 24 and its dev
@@ -6483,54 +6483,36 @@ root lint later showed 50 infrastructure errors, and one story merged with
 infrastructure tests failing that its specialist could not run. Six review
 records say the specialist ran Node 22, so the only Node 24 runs were CI's.
 One specialist installed Terraform itself partway through a run and could not
-check the binary's signature. It is the gap the 2026-09-19 entry closed for
-Python and .NET, for the next two tools.
+check the binary's signature. Another engagement's repositories target
+`net8.0` throughout; the image's .NET 10 SDK builds them, but nothing built
+will start without the 8.0 runtime, so none of their unit tests could run
+either.
 
-**Rule: the runner compares what the repository declares with what the
-sandbox has, before the session starts.** `specialist-runner`'s toolchain
-check reads the repository root and each of the story's surface directories:
-Node from `engines`, `.nvmrc` and `.node-version`; Python from
-`requires-python`, Poetry's `python` and `.python-version`; the .NET SDK from
-the target frameworks in each project file under the surface; Java from the
-pom's release level, Gradle's toolchain or `sourceCompatibility`,
-`.java-version` and `.sdkmanrc`, and Maven or Gradle where no wrapper is
-carried; Go from `go.mod`'s `go` line; and everything else from
-`devcontainer.json`'s features, by the command each installs. Each gap is
-named at the end of the assignment, on a first build and a revision round
-alike. A dev container's base image and an unrecognised feature are named as
-not checked, because leaving them out would read as a match. The .NET SDK is
-read from project files rather than `global.json`, because the target
-framework is what every .NET project states.
+**Rule: each deployment builds its own specialist image `FROM` the published
+one, holding every tool its surfaces need.** It is the pattern an operator's
+`dispatch-worker` image already follows. Nothing in the framework, the surface
+registry or the tracker names an image, so the tracker never chooses what a
+dispatch runs. `specialist-runner/README.md`, "Extending the image", gives an
+example and what an extension must keep.
 
 **Rule: the specialist never installs a toolchain or a tool during a run.**
 That includes a build tool fetching one for itself, as Gradle does for a
 missing JDK and Go does for a newer `go` line. What is missing goes under Not
-run with the gap as its reason, and a result on a different version says which.
-What the lock file pins — a test framework's browser, a wrapper's build tool —
-is a dependency, restored as before.
+run with the reason, and a result on a different version says which. What the
+lock file pins, such as a test framework's browser or a wrapper's build tool,
+is a dependency and is restored as before.
 
-**Why report rather than stop.** Most of a story's work does not need the
-missing tool, and a stopped run produces nothing to review. The check's job is
-that the specialist and the reviewer both know, from the start, what was never
-run in the sandbox.
-
-**What did not change.** The image's toolchains. The check names a gap; it
-does not close it. Providing the tools is the next entry.
-
-## One specialist image per deployment, extended by the operator (2026-12-08)
-
-**The observation.** The same epic as the entry above: its surfaces needed
-Terraform, and the published specialist image does not carry it. The toolchain
-check now names that gap before a run starts, but naming it does not give the
-specialist the tool.
-
-**Rule: a tool the published image lacks goes into an image the operator
-builds `FROM` it.** It is the pattern the operator's own `dispatch-worker`
-image already follows. The deployment runs that one image for every dispatch,
-holding every tool any of its surfaces needs. Nothing in the framework, the
-surface registry or the tracker names an image, so the tracker never chooses
-what a dispatch runs. `specialist-runner/README.md`, "Extending the image",
-gives an example and what an extension must keep.
+**What was built and taken out: a toolchain check in the runner.** It read
+what the repository declares (`engines`, `.nvmrc`, `requires-python`, project
+files' target frameworks, `pom.xml`, `go.mod`, dev container features) and
+named each gap in the assignment before the session started. It was removed
+before it shipped, for two reasons. It put knowledge of every stack's
+declaration files into the framework, which is meant to be generic about how
+to build. And it was wrong in the case that mattered: it read `net8.0` as
+"any SDK from 8 on" and would have passed the second engagement's sandbox,
+whose tests could not start. Once each deployment's image carries what its
+surfaces need, the check had little left to catch. A gap the image still has
+is found when a command fails, and reported under Not run.
 
 **What was weighed and set aside: a sandbox per surface.** A `sandbox:` key on
 each surface record, passed through the launcher, would let each surface run
@@ -6540,10 +6522,6 @@ reach, because its reach comes from its credentials and the repository it
 clones. The cost would be spread across the framework: a registry key for
 agents to write, a Decompose rule that a story's surfaces share a sandbox, a
 new way for dispatch to refuse a story, and a launcher field every operator's
-launcher must handle. Variation already exists at the level that matters,
-because each deployment chooses its own image.
-
-**When this would be revisited.** Two surfaces in one deployment that need
-versions of a tool that cannot coexist in one image, or a tool too heavy to
-ship to every run. The toolchain check would name the first on the run that
-hits it, and the launcher is where a per-surface choice would go.
+launcher must handle. Variation already exists where it matters, because each
+deployment chooses its own image. It is worth revisiting only if two surfaces
+in one deployment need tool versions that cannot coexist in one image.

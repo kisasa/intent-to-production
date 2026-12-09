@@ -40,14 +40,11 @@ and frontend are separate GitHub repos that both need checking out.
 2. Clones the framework repo (`agents/`, `skills/`) and the one target surface
    repo fresh, every run — see `src/workspace.ts`. Checks out the story branch
    the tracker already assigned; does not create or repair one.
-   Then checks the sandbox's toolchain against what the repository
-   declares (see "Toolchains" below), without stopping the run.
 3. Builds a system prompt from the specialist's own `.md` definition, the
    three framework skills every specialist reads (`story-contract`,
    `epic-writing`, `tracker-writing`), and the surfaces' mandatory skills
    from `SURFACE_SKILLS`, plus an initial user message naming the story,
-   epic, branches, and surface(s). When the toolchain check found a gap,
-   the message ends with a paragraph naming it. On a revision round (the `REVISION_*` vars below are set) that
+   epic, branches, and surface(s). On a revision round (the `REVISION_*` vars below are set) that
    message is instead the revision assignment: which PR and review to answer,
    which round of how many, and to follow the definition's revision
    lifecycle. The review itself is not passed in — the specialist reads it
@@ -189,19 +186,19 @@ needing a different minor is a base-image decision.
 
 ### Extending the image
 
-A tool this image does not carry, such as Terraform, a JDK or Go, goes into an
-image of your own built `FROM` this one. It is the same pattern as an
-operator's own `dispatch-worker` image. Your deployment then runs that image
-for every dispatch: `SPECIALIST_IMAGE` for the Docker launcher, or the task
-definition's image for a launcher of your own. Nothing in the framework or the
-surface registry names it.
+The framework does not know which tools a repository needs, and does not try
+to: that is the deployment's to provide. A deployment whose surfaces need more
+than this image carries builds its own image `FROM` this one, the same pattern
+as an operator's own `dispatch-worker` image, and runs it for every dispatch:
+`SPECIALIST_IMAGE` for the Docker launcher, or the task definition's image for
+a launcher of your own. Nothing in the framework or the surface registry names
+it.
 
-There is one specialist image per deployment, holding every tool any of its
-surfaces needs. Tools sitting together in one image give the specialist no
-extra reach: its reach comes from the credentials it is given and the
-repository it clones. A surface's `devcontainer.json` is usually the right list
-of what to add, and the toolchain check reads that same file, so a tool you
-missed is named on the first run that needs it.
+One image per deployment, holding every tool any of its surfaces needs. Tools
+sitting together in one image give the specialist no extra reach: its reach
+comes from the credentials it is given and the repository it clones. A
+repository's dev container, its CI workflows and any installer script it
+carries are the usual list of what to add, and at which versions.
 
 ```dockerfile
 # Pin this to the release your dispatch-worker runs.
@@ -210,33 +207,45 @@ FROM ghcr.io/kisasa/intent-to-production/specialist-runner:${ITP_VERSION}
 
 USER root
 
-# Terraform from HashiCorp's release archive, checked against its published
-# SHA256SUMS. TARGETARCH is amd64 or arm64, which is also HashiCorp's naming.
-ARG TERRAFORM_VERSION=1.17.3
-ARG TARGETARCH
-RUN apt-get update \
-  && apt-get install -y --no-install-recommends unzip \
-  && rm -rf /var/lib/apt/lists/* \
-  && cd /tmp \
-  && base="https://releases.hashicorp.com/terraform/${TERRAFORM_VERSION}" \
-  && zip="terraform_${TERRAFORM_VERSION}_linux_${TARGETARCH}.zip" \
-  && curl -fsSLO "${base}/${zip}" \
-  && curl -fsSLO "${base}/terraform_${TERRAFORM_VERSION}_SHA256SUMS" \
-  && grep " ${zip}\$" "terraform_${TERRAFORM_VERSION}_SHA256SUMS" | sha256sum -c - \
-  && unzip -d /usr/local/bin "${zip}" terraform \
-  && rm "${zip}" "terraform_${TERRAFORM_VERSION}_SHA256SUMS"
+# Terraform from HashiCorp's release archive. The signing key must match the
+# fingerprint keybase.io/hashicorp publishes; it then verifies the signed
+# SHA256SUMS the archive is checked against.
+ARG TERRAFORM_VERSION=1.15.8
+ARG HASHICORP_KEY_FINGERPRINT=C874011F0AB405110D02105534365D9472D7468F
+RUN set -eux; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends gnupg unzip; \
+    rm -rf /var/lib/apt/lists/*; \
+    arch="$(dpkg --print-architecture)"; \
+    release="terraform_${TERRAFORM_VERSION}"; \
+    base="https://releases.hashicorp.com/terraform/${TERRAFORM_VERSION}"; \
+    work="$(mktemp -d)"; \
+    cd "$work"; \
+    export GNUPGHOME="$work/gnupg"; \
+    mkdir -m 700 "$GNUPGHOME"; \
+    curl -fsSL -o hashicorp.asc https://www.hashicorp.com/.well-known/pgp-key.txt; \
+    gpg --batch --import hashicorp.asc; \
+    gpg --batch --with-colons --fingerprint | grep -q "^fpr:::::::::${HASHICORP_KEY_FINGERPRINT}:"; \
+    curl -fsSLO "$base/${release}_SHA256SUMS"; \
+    curl -fsSLO "$base/${release}_SHA256SUMS.sig"; \
+    curl -fsSLO "$base/${release}_linux_${arch}.zip"; \
+    gpg --batch --verify "${release}_SHA256SUMS.sig" "${release}_SHA256SUMS"; \
+    grep " ${release}_linux_${arch}.zip\$" "${release}_SHA256SUMS" | sha256sum -c -; \
+    unzip -q "${release}_linux_${arch}.zip" terraform -d /usr/local/bin; \
+    cd /; \
+    rm -rf "$work"
 
-# Terraform otherwise calls home on each command and prints an "out of date"
-# notice, which the specialist reads as something to act on.
+# Terraform otherwise prints an "out of date" notice on each command, which
+# the specialist reads as something to act on.
 ENV CHECKPOINT_DISABLE=1
 
 USER node
+RUN terraform version
 ```
 
 What an extension must keep:
 
-- **End on `USER node`.** The specialist runs unprivileged, as the published
-  image does.
+- **End on `USER node`.** The specialist runs unprivileged, as this image does.
 - **Install onto the `node` user's `PATH`,** meaning `/usr/local/bin` or a
   directory you add to `PATH` with `ENV`. A tool installed into root's home
   directory at build time is not there at run time.
@@ -245,45 +254,27 @@ What an extension must keep:
   comment in the `Dockerfile`.
 - **Bake in no copy of `agents/` or `skills/`.** The runner clones them fresh
   for each run.
+- **End the build by running what you added, as `node`.** A tool that fails
+  to start then fails the build, not a dispatch.
 
-The checksum file comes from the same host as the archive, so it catches a
-corrupt download rather than a compromised release. To guard against that too,
-also verify `SHA256SUMS.sig` against HashiCorp's published key.
+Some needs are less obvious than a missing command:
 
-Changing Node's major version is not an extension. Node is this image's base,
-and the runner itself runs on it.
-
-### The toolchain check
-
-After the clone and before the session, `src/toolchain-check.ts` reads what
-the repository declares, at its root and in each of the story's surface
-directories, and compares it with what this sandbox has:
-
-| | read from |
-|---|---|
-| Node | `package.json` `engines.node`, `.nvmrc`, `.node-version` |
-| Python | `pyproject.toml` `requires-python` and Poetry's `python`, `.python-version` |
-| .NET SDK | `TargetFramework(s)` in each `*.csproj`, `*.fsproj`, `*.vbproj` and `Directory.Build.props` under a surface's directory |
-| Java | `pom.xml`'s release or source level, Gradle's toolchain or `sourceCompatibility`, `.java-version`, `.sdkmanrc`; `mvn` or `gradle` when there is no wrapper |
-| Go | `go.mod`'s `go` line |
-| Anything else | `devcontainer.json` features, by the command each installs |
-
-It never stops a run and never installs anything. Each gap, and anything it
-could not compare (a dev container's base image, a feature it does not know),
-is named at the end of the assignment, and the specialist's definition forbids
-installing a toolchain mid-run: what is missing goes under **Not run**. The
-check is logged at `info`, each finding at `trace`. Java and Go are read even
-though the image carries neither, so a surface built on them is told before it
-starts rather than partway through.
-
-`src/toolchain-check.test.ts` includes probes of the machine it runs on. The
-image leaves test files out, so to check the probes against the image's own
-tools, mount the file in:
-
-```bash
-docker run --rm -v "$PWD/specialist-runner/src/toolchain-check.test.ts:/app/src/toolchain-check.test.ts:ro" \
-  <image> npx vitest run src/toolchain-check.test.ts
-```
+- **A different Node major** replaces this image's Node rather than adding a
+  second one, so `node` on the `PATH` is the one the repository declares; the
+  runner then runs on it too. Copy `node`, `npm` and `corepack` from the
+  official `node:<version>-bookworm-slim` image, removing the old `npm` and
+  `corepack` directories first, because `COPY` merges into a directory. Run
+  this package's own tests in the result before you rely on it.
+- **An older .NET target** needs its runtime, not only an SDK that can build
+  it. The .NET 10 SDK here builds a `net8.0` project, but the result will not
+  start without the 8.0 runtime, so its tests fail to launch. Add the runtime
+  with the same `dotnet-install.sh` and `DOTNET_ROOT` the `Dockerfile` uses.
+- **A private package feed** can be configured in the image with its
+  credential read from the environment at restore time, so that no secret is
+  baked in. A NuGet `ClearTextPassword` of `%GITHUB_TOKEN%`, for example, uses
+  the token the runner already receives.
+- **A tool a repository's script installs for itself when missing,** such as
+  an `npm install -g`, fails as the `node` user, so it belongs in the image.
 
 ### Locked-mode restore
 
@@ -305,11 +296,12 @@ resulting lock files committed — a change in that repository, not this one.
 
 ## Known gaps
 
-- **The toolchain set is engagement-shaped.** Node, Python and .NET are here
-  because the surfaces in front of this framework use them. A surface built on
-  anything else needs the image extended (see "Extending the image"); the two
-  build args cover a version change, not a new ecosystem. The toolchain check
-  names the gap before a run starts; it does not close it.
+- **The toolchain set is a default, not a promise.** Node, Python and .NET are
+  here because the surfaces in front of this framework first used them. What a
+  given deployment's surfaces need is that deployment's image to provide (see
+  "Extending the image"); this image never learns which tools a repository
+  declares. A tool the image lacks is found when a command fails, and the
+  specialist reports what it could not run.
 - **No Docker, deliberately, and not coming.** The specialist cannot assume
   whatever launches it grants privileged mode or a socket mount, which is why integration and E2E execution live in
   GitHub Actions (design ledger, "Integration and E2E run in GitHub Actions").
