@@ -187,6 +187,72 @@ base image's Debian release, because an apt pin on top of that installs a
 second interpreter and leaves `python3` meaning the wrong one. A surface
 needing a different minor is a base-image decision.
 
+### Extending the image
+
+A tool this image does not carry, such as Terraform, a JDK or Go, goes into an
+image of your own built `FROM` this one. It is the same pattern as an
+operator's own `dispatch-worker` image. Your deployment then runs that image
+for every dispatch: `SPECIALIST_IMAGE` for the Docker launcher, or the task
+definition's image for a launcher of your own. Nothing in the framework or the
+surface registry names it.
+
+There is one specialist image per deployment, holding every tool any of its
+surfaces needs. Tools sitting together in one image give the specialist no
+extra reach: its reach comes from the credentials it is given and the
+repository it clones. A surface's `devcontainer.json` is usually the right list
+of what to add, and the toolchain check reads that same file, so a tool you
+missed is named on the first run that needs it.
+
+```dockerfile
+# Pin this to the release your dispatch-worker runs.
+ARG ITP_VERSION
+FROM ghcr.io/kisasa/intent-to-production/specialist-runner:${ITP_VERSION}
+
+USER root
+
+# Terraform from HashiCorp's release archive, checked against its published
+# SHA256SUMS. TARGETARCH is amd64 or arm64, which is also HashiCorp's naming.
+ARG TERRAFORM_VERSION=1.17.3
+ARG TARGETARCH
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends unzip \
+  && rm -rf /var/lib/apt/lists/* \
+  && cd /tmp \
+  && base="https://releases.hashicorp.com/terraform/${TERRAFORM_VERSION}" \
+  && zip="terraform_${TERRAFORM_VERSION}_linux_${TARGETARCH}.zip" \
+  && curl -fsSLO "${base}/${zip}" \
+  && curl -fsSLO "${base}/terraform_${TERRAFORM_VERSION}_SHA256SUMS" \
+  && grep " ${zip}\$" "terraform_${TERRAFORM_VERSION}_SHA256SUMS" | sha256sum -c - \
+  && unzip -d /usr/local/bin "${zip}" terraform \
+  && rm "${zip}" "terraform_${TERRAFORM_VERSION}_SHA256SUMS"
+
+# Terraform otherwise calls home on each command and prints an "out of date"
+# notice, which the specialist reads as something to act on.
+ENV CHECKPOINT_DISABLE=1
+
+USER node
+```
+
+What an extension must keep:
+
+- **End on `USER node`.** The specialist runs unprivileged, as the published
+  image does.
+- **Install onto the `node` user's `PATH`,** meaning `/usr/local/bin` or a
+  directory you add to `PATH` with `ENV`. A tool installed into root's home
+  directory at build time is not there at run time.
+- **Leave `NODE_ENV`, `WORKDIR` and `CMD` as they are.** `NODE_ENV=development`
+  is what makes `npm` install a target repository's dev dependencies; see the
+  comment in the `Dockerfile`.
+- **Bake in no copy of `agents/` or `skills/`.** The runner clones them fresh
+  for each run.
+
+The checksum file comes from the same host as the archive, so it catches a
+corrupt download rather than a compromised release. To guard against that too,
+also verify `SHA256SUMS.sig` against HashiCorp's published key.
+
+Changing Node's major version is not an extension. Node is this image's base,
+and the runner itself runs on it.
+
 ### The toolchain check
 
 After the clone and before the session, `src/toolchain-check.ts` reads what
@@ -241,9 +307,9 @@ resulting lock files committed — a change in that repository, not this one.
 
 - **The toolchain set is engagement-shaped.** Node, Python and .NET are here
   because the surfaces in front of this framework use them. A surface built on
-  anything else needs the image extended; the two build args cover a version
-  change, not a new ecosystem. The toolchain check names the gap
-  before a run starts; it does not close it.
+  anything else needs the image extended (see "Extending the image"); the two
+  build args cover a version change, not a new ecosystem. The toolchain check
+  names the gap before a run starts; it does not close it.
 - **No Docker, deliberately, and not coming.** The specialist cannot assume
   whatever launches it grants privileged mode or a socket mount, which is why integration and E2E execution live in
   GitHub Actions (design ledger, "Integration and E2E run in GitHub Actions").

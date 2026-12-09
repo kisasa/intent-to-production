@@ -6515,4 +6515,35 @@ that the specialist and the reviewer both know, from the start, what was never
 run in the sandbox.
 
 **What did not change.** The image's toolchains. The check names a gap; it
-does not close it. Providing the right tools per surface is a separate change.
+does not close it. Providing the tools is the next entry.
+
+## One specialist image per deployment, extended by the operator (2026-12-08)
+
+**The observation.** The same epic as the entry above: its surfaces needed
+Terraform, and the published specialist image does not carry it. The toolchain
+check now names that gap before a run starts, but naming it does not give the
+specialist the tool.
+
+**Rule: a tool the published image lacks goes into an image the operator
+builds `FROM` it.** It is the pattern the operator's own `dispatch-worker`
+image already follows. The deployment runs that one image for every dispatch,
+holding every tool any of its surfaces needs. Nothing in the framework, the
+surface registry or the tracker names an image, so the tracker never chooses
+what a dispatch runs. `specialist-runner/README.md`, "Extending the image",
+gives an example and what an extension must keep.
+
+**What was weighed and set aside: a sandbox per surface.** A `sandbox:` key on
+each surface record, passed through the launcher, would let each surface run
+in its own image. That keeps a surface's tools to itself and each image
+smaller. But tools sitting together in one image give the specialist no extra
+reach, because its reach comes from its credentials and the repository it
+clones. The cost would be spread across the framework: a registry key for
+agents to write, a Decompose rule that a story's surfaces share a sandbox, a
+new way for dispatch to refuse a story, and a launcher field every operator's
+launcher must handle. Variation already exists at the level that matters,
+because each deployment chooses its own image.
+
+**When this would be revisited.** Two surfaces in one deployment that need
+versions of a tool that cannot coexist in one image, or a tool too heavy to
+ship to every run. The toolchain check would name the first on the run that
+hits it, and the launcher is where a per-surface choice would go.
