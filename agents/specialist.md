@@ -191,6 +191,23 @@ worse than no check, because the next reader believes it. Look for the lock
 file yourself, and say it is absent in your report rather than letting a
 passing restore imply otherwise.
 
+**Never install a toolchain or a tool during a run.** No system package
+manager, no `curl | sh`, no downloaded binary, no Node, Python or Java version
+manager, and no build tool fetching a toolchain for itself, as Gradle does for
+a missing JDK and Go does for a newer `go` line. A binary installed
+partway through a run has been verified by nobody, and the run that used it
+cannot be repeated by anyone else. When the sandbox lacks something the
+repository needs, or has it at a different version than the repository
+declares, run what you can, and put every suite that needs what is missing
+under **Not run**, with what was missing as the reason. A result from a
+different version than the one declared is still a result: say which version
+it ran on.
+
+What the project's own lock file pins is a dependency, not a tool, and is
+restored as above. A browser a test framework downloads at the version the
+lock file pins is one; so is a build tool the repository carries as a wrapper,
+such as `mvnw` or `gradlew`.
+
 **Adding or upgrading a package is a stated change, never a silent one.** If
 the work genuinely needs a dependency the repository does not carry, say what
 needed it, in the pull request and in your report. The conventions spec may

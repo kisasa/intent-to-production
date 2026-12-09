@@ -6471,3 +6471,57 @@ architect was uncomfortable. Nothing in the skill now asks for either up
 front. What remains is the fixed row shape, with each option's cost, and the
 approval statement's list of what changes on each surface and which lines of
 the epic it rewrites.
+
+## The deployment provides the specialist's tools; the framework does not know them (2026-12-08)
+
+**The observation.** On one engagement's epic of 11 stories, closed in
+December 2026, the repository's `engines` asked for Node 24 and its dev
+container was built on a Node 24 image with Terraform installed. The
+specialist image has Node 22 and no Terraform. Every specialist report on the
+epic said Terraform was missing, and each skipped the infrastructure suites;
+root lint later showed 50 infrastructure errors, and one story merged with
+infrastructure tests failing that its specialist could not run. Six review
+records say the specialist ran Node 22, so the only Node 24 runs were CI's.
+One specialist installed Terraform itself partway through a run and could not
+check the binary's signature. Another engagement's repositories target
+`net8.0` throughout; the image's .NET 10 SDK builds them, but nothing built
+will start without the 8.0 runtime, so none of their unit tests could run
+either.
+
+**Rule: each deployment builds its own specialist image `FROM` the published
+one, holding every tool its surfaces need.** It is the pattern an operator's
+`dispatch-worker` image already follows. Nothing in the framework, the surface
+registry or the tracker names an image, so the tracker never chooses what a
+dispatch runs. `specialist-runner/README.md`, "Extending the image", gives an
+example and what an extension must keep.
+
+**Rule: the specialist never installs a toolchain or a tool during a run.**
+That includes a build tool fetching one for itself, as Gradle does for a
+missing JDK and Go does for a newer `go` line. What is missing goes under Not
+run with the reason, and a result on a different version says which. What the
+lock file pins, such as a test framework's browser or a wrapper's build tool,
+is a dependency and is restored as before.
+
+**What was built and taken out: a toolchain check in the runner.** It read
+what the repository declares (`engines`, `.nvmrc`, `requires-python`, project
+files' target frameworks, `pom.xml`, `go.mod`, dev container features) and
+named each gap in the assignment before the session started. It was removed
+before it shipped, for two reasons. It put knowledge of every stack's
+declaration files into the framework, which is meant to be generic about how
+to build. And it was wrong in the case that mattered: it read `net8.0` as
+"any SDK from 8 on" and would have passed the second engagement's sandbox,
+whose tests could not start. Once each deployment's image carries what its
+surfaces need, the check had little left to catch. A gap the image still has
+is found when a command fails, and reported under Not run.
+
+**What was weighed and set aside: a sandbox per surface.** A `sandbox:` key on
+each surface record, passed through the launcher, would let each surface run
+in its own image. That keeps a surface's tools to itself and each image
+smaller. But tools sitting together in one image give the specialist no extra
+reach, because its reach comes from its credentials and the repository it
+clones. The cost would be spread across the framework: a registry key for
+agents to write, a Decompose rule that a story's surfaces share a sandbox, a
+new way for dispatch to refuse a story, and a launcher field every operator's
+launcher must handle. Variation already exists where it matters, because each
+deployment chooses its own image. It is worth revisiting only if two surfaces
+in one deployment need tool versions that cannot coexist in one image.

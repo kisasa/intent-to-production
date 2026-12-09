@@ -184,6 +184,98 @@ base image's Debian release, because an apt pin on top of that installs a
 second interpreter and leaves `python3` meaning the wrong one. A surface
 needing a different minor is a base-image decision.
 
+### Extending the image
+
+The framework does not know which tools a repository needs, and does not try
+to: that is the deployment's to provide. A deployment whose surfaces need more
+than this image carries builds its own image `FROM` this one, the same pattern
+as an operator's own `dispatch-worker` image, and runs it for every dispatch:
+`SPECIALIST_IMAGE` for the Docker launcher, or the task definition's image for
+a launcher of your own. Nothing in the framework or the surface registry names
+it.
+
+One image per deployment, holding every tool any of its surfaces needs. Tools
+sitting together in one image give the specialist no extra reach: its reach
+comes from the credentials it is given and the repository it clones. A
+repository's dev container, its CI workflows and any installer script it
+carries are the usual list of what to add, and at which versions.
+
+```dockerfile
+# Pin this to the release your dispatch-worker runs.
+ARG ITP_VERSION
+FROM ghcr.io/kisasa/intent-to-production/specialist-runner:${ITP_VERSION}
+
+USER root
+
+# Terraform from HashiCorp's release archive. The signing key must match the
+# fingerprint keybase.io/hashicorp publishes; it then verifies the signed
+# SHA256SUMS the archive is checked against.
+ARG TERRAFORM_VERSION=1.15.8
+ARG HASHICORP_KEY_FINGERPRINT=C874011F0AB405110D02105534365D9472D7468F
+RUN set -eux; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends gnupg unzip; \
+    rm -rf /var/lib/apt/lists/*; \
+    arch="$(dpkg --print-architecture)"; \
+    release="terraform_${TERRAFORM_VERSION}"; \
+    base="https://releases.hashicorp.com/terraform/${TERRAFORM_VERSION}"; \
+    work="$(mktemp -d)"; \
+    cd "$work"; \
+    export GNUPGHOME="$work/gnupg"; \
+    mkdir -m 700 "$GNUPGHOME"; \
+    curl -fsSL -o hashicorp.asc https://www.hashicorp.com/.well-known/pgp-key.txt; \
+    gpg --batch --import hashicorp.asc; \
+    gpg --batch --with-colons --fingerprint | grep -q "^fpr:::::::::${HASHICORP_KEY_FINGERPRINT}:"; \
+    curl -fsSLO "$base/${release}_SHA256SUMS"; \
+    curl -fsSLO "$base/${release}_SHA256SUMS.sig"; \
+    curl -fsSLO "$base/${release}_linux_${arch}.zip"; \
+    gpg --batch --verify "${release}_SHA256SUMS.sig" "${release}_SHA256SUMS"; \
+    grep " ${release}_linux_${arch}.zip\$" "${release}_SHA256SUMS" | sha256sum -c -; \
+    unzip -q "${release}_linux_${arch}.zip" terraform -d /usr/local/bin; \
+    cd /; \
+    rm -rf "$work"
+
+# Terraform otherwise prints an "out of date" notice on each command, which
+# the specialist reads as something to act on.
+ENV CHECKPOINT_DISABLE=1
+
+USER node
+RUN terraform version
+```
+
+What an extension must keep:
+
+- **End on `USER node`.** The specialist runs unprivileged, as this image does.
+- **Install onto the `node` user's `PATH`,** meaning `/usr/local/bin` or a
+  directory you add to `PATH` with `ENV`. A tool installed into root's home
+  directory at build time is not there at run time.
+- **Leave `NODE_ENV`, `WORKDIR` and `CMD` as they are.** `NODE_ENV=development`
+  is what makes `npm` install a target repository's dev dependencies; see the
+  comment in the `Dockerfile`.
+- **Bake in no copy of `agents/` or `skills/`.** The runner clones them fresh
+  for each run.
+- **End the build by running what you added, as `node`.** A tool that fails
+  to start then fails the build, not a dispatch.
+
+Some needs are less obvious than a missing command:
+
+- **A different Node major** replaces this image's Node rather than adding a
+  second one, so `node` on the `PATH` is the one the repository declares; the
+  runner then runs on it too. Copy `node`, `npm` and `corepack` from the
+  official `node:<version>-bookworm-slim` image, removing the old `npm` and
+  `corepack` directories first, because `COPY` merges into a directory. Run
+  this package's own tests in the result before you rely on it.
+- **An older .NET target** needs its runtime, not only an SDK that can build
+  it. The .NET 10 SDK here builds a `net8.0` project, but the result will not
+  start without the 8.0 runtime, so its tests fail to launch. Add the runtime
+  with the same `dotnet-install.sh` and `DOTNET_ROOT` the `Dockerfile` uses.
+- **A private package feed** can be configured in the image with its
+  credential read from the environment at restore time, so that no secret is
+  baked in. A NuGet `ClearTextPassword` of `%GITHUB_TOKEN%`, for example, uses
+  the token the runner already receives.
+- **A tool a repository's script installs for itself when missing,** such as
+  an `npm install -g`, fails as the `node` user, so it belongs in the image.
+
 ### Locked-mode restore
 
 The specialist restores from committed lock files and never resolves fresh
@@ -204,10 +296,12 @@ resulting lock files committed — a change in that repository, not this one.
 
 ## Known gaps
 
-- **The toolchain set is engagement-shaped.** Node, Python and .NET are here
-  because the surfaces in front of this framework use them. A surface built on
-  anything else needs the image extended; the two build args cover a version
-  change, not a new ecosystem.
+- **The toolchain set is a default, not a promise.** Node, Python and .NET are
+  here because the surfaces in front of this framework first used them. What a
+  given deployment's surfaces need is that deployment's image to provide (see
+  "Extending the image"); this image never learns which tools a repository
+  declares. A tool the image lacks is found when a command fails, and the
+  specialist reports what it could not run.
 - **No Docker, deliberately, and not coming.** The specialist cannot assume
   whatever launches it grants privileged mode or a socket mount, which is why integration and E2E execution live in
   GitHub Actions (design ledger, "Integration and E2E run in GitHub Actions").
