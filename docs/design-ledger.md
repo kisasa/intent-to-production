@@ -6956,22 +6956,21 @@ designer at the architect's word and names the designer. A row the designer
 has already answered is never answered again, and the instruction does not
 carry into another session.
 
-## epic-close comes back to the lessons, and records unanswered ones as left for now (2026-12-10)
+## epic-close keeps a deferred lessons draft where a later session can find it (2026-12-10)
 
-**Observation.** In two of three December epic closes, the architect chose to
-merge before the lessons, as the skill allows. In both, the lessons were
-drafted after the merge and cleanup and never answered: the session ended on
-"only the lessons are left", with the draft in a scratch folder. Nothing on
-either epic records them, so the next close's read of earlier lessons finds
-nothing.
+**Observation.** In two of three December epic closes, the architect merged
+before the lessons, as the skill allows, and held the lessons for later on
+purpose. Doing them after the merge, often in another session, is the
+architect's practice. What put them at risk was where the drafts lived: one
+only in a scratch folder that a cleanup can clear, the other only in the
+conversation, which survived because the architect saved a transcript.
 
-**Rule.** Returning to the lessons after the merge is part of the close: the
-skill brings them unasked once close-out is done and does not call the epic
-closed while they are open. If the architect moves on with lessons
-unanswered, it asks once to post the lessons comment with them marked left
-for now, so they reach the epic, where the next close reads them and offers
-them again.
-
+**Rule.** When the lessons wait past the merge, the skill saves its draft
+beside the epic's other working files and says where in the close-out
+summary. A later session starts from that draft and checks each lesson
+against what has happened since before bringing it to the architect. The
+skill does not hold the close open for the lessons, and does not post them as
+left for now.
 ## epic-close offers to bring a stale epic branch up to date before testing (2026-12-10)
 
 **Observation.** In all three December epic closes, the epic branch was

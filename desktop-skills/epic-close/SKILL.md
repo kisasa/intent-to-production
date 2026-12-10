@@ -110,7 +110,9 @@ Tick a line of the coverage checklist only when the architect names it. Change t
 
 ## 9. What the epic taught
 
-Do this once the evidence is posted. It never holds up the merge: if the architect wants to merge first, do step 10 and come back. Coming back is part of the close, not an extra: once step 10 is done, bring the lessons without being asked, and do not call the epic closed while they are open.
+Do this once the evidence is posted. It never holds up the merge: if the architect wants to merge first, do step 10 first. The lessons may then come in this session or a later one, as the architect chooses.
+
+**When the lessons wait.** Save what you have drafted beside the epic's other working files, never only in this conversation or a scratch folder, which do not outlast the session. In the close-out summary, say where the draft is and that the lessons are still to do. A later session that picks them up starts from that draft: it checks each lesson against what has happened since (an issue filed, a fix landed, a lesson already recorded elsewhere) before bringing them to the architect.
 
 **Read five things:**
 
@@ -166,15 +168,13 @@ The architect answers each lesson: accept, decline, or leave for now. Write noth
 
 with each lesson, its answer, and for a declined one the architect's reason in a sentence.
 
-**When lessons are left unanswered.** If the architect moves on with lessons still unanswered, ask once whether to post the lessons comment with those lessons marked **left for now**. That puts them on the epic, where the next close reads them (see above) and offers them again. A draft kept only in this conversation or a scratch file is lost when the session ends.
-
 ## 10. Close out
 
 Only when the architect says to merge. Merge the way this team merges an epic. If the conventions don't say how, ask, and offer to record the answer.
 
 Before merging, say whether anything was pushed to the epic branch since it was tested, and whether its base has moved since. For a base that moved, say what the new commits touch: a change to files the epic didn't touch can merge as it is; one that touches what was tested goes to the architect, who decides whether to bring the branch up to date and check again. After merging, confirm that what was merged is what was tested.
 
-Then, each with the architect's say-so: set the epic's status if the merge did not, remove branches that are fully contained in what was merged, and put back anything you changed in the environment. If the lessons are not yet recorded, step 9 comes next.
+Then, each with the architect's say-so: set the epic's status if the merge did not, remove branches that are fully contained in what was merged, and put back anything you changed in the environment. If the lessons are still to do, say so, and where their draft is.
 
 ## Notes
 
