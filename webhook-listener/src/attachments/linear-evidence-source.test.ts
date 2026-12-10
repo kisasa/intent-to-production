@@ -86,6 +86,18 @@ describe("linear evidence client paging", () => {
     expect(calls).toHaveLength(3);
   });
 
+  it("returns every top-level comment on the project", async () => {
+    const comments = Array.from({ length: 130 }, (_, i) => ({ body: `comment ${i}`, createdAt: "2026-12-10T00:00:00Z" }));
+    const served = pages(comments, 50);
+    const { fetch, calls } = fakeFetch((call) => ({ comments: pageFor(served, call.variables.after) }));
+
+    const found = await createLinearEvidenceClient("https://api.example", "key", fetch).getProjectComments("p1");
+
+    expect(found).toHaveLength(130);
+    expect(calls[0]?.query).toMatch(/parent:\{ null:true \}/);
+    expect(calls).toHaveLength(3);
+  });
+
   it("returns every design issue in the project", async () => {
     const ids = Array.from({ length: 55 }, (_, i) => ({ id: `d${i}` }));
     const served = pages(ids, 50);

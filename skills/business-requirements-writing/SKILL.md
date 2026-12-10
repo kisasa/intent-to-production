@@ -1,6 +1,6 @@
 ---
 name: business-requirements-writing
-description: Use when a PM wants to turn raw evidence (transcripts, notes, screenshots, design assets) into a business-requirements document and place it into the pipeline as a tracker project. Triggers include 'write business requirements', 'start a requirements doc', 'turn this evidence into requirements', or any request to define new work for the delivery pipeline.
+description: Use when a PM wants to turn raw evidence (transcripts, notes, screenshots, design assets) into a business-requirements document and place it into the pipeline, in a new engagement or one that already exists, or wants the next epic cut from a requirements document already placed. Triggers include 'write business requirements', 'start a requirements doc', 'turn this evidence into requirements', 'add this to the engagement', 'get the next epic into the pipeline', 'request the next epic', or any request to define new work for the delivery pipeline.
 ---
 
 # Skill: business-requirements-writing
@@ -24,6 +24,19 @@ PM does not know the codebase and must not be asked to reason about it here.
 You draft. The PM directs and approves. The document is ready when the Intake
 Agent could open its thread and propose slices from the capabilities without
 inventing facts.
+
+**This skill does two jobs.** The first, most of this file, writes a
+requirements document and places it. The second, *Requesting an epic*, asks
+the Intake Agent to cut one epic from a document already placed. Both end in
+an *intake request*, the comment that tells the Intake Agent what it is being
+asked to do. Ask which job this is when the PM has not said.
+
+**Vocabulary.** This skill names things by role, never by one tracker's
+objects (the repository README, "Vocabulary"). An **engagement** is the
+container for all of one client's work and what its requirements documents
+share. A **grouping** is how the epics and stories cut from one requirements
+document are collected on the board. Where older text below says "project",
+it means the engagement.
 
 ---
 
@@ -206,7 +219,8 @@ contradict work already scoped elsewhere.
 
 Before working the map, read the capability maps of the other requirements
 documents in scope. Ask the PM which are live, and read them from the tracker
-where they already exist. Then, for any row whose resolution touches another
+where they already exist. When the document will join an existing engagement,
+its siblings are already there: read every requirements document in it. Then, for any row whose resolution touches another
 document, name that document and the specific row while the decision is being
 made.
 
@@ -303,6 +317,14 @@ Begin only after the PM approves the document **and every capability row is
 resolved**. No `confirm` row reaches the tracker. An undecided row blocks
 creation the same way a placeholder does.
 
+**First ask: a new engagement, or an existing one?** A client's later
+requirements documents usually join the engagement that holds its earlier
+ones, so they share its surface registry and the designer's standing rules,
+and work can move between documents without leaving the engagement. For an
+existing engagement, ask which, then follow *Placing into an existing
+engagement* below instead of steps 1 and 2. Everything from step 3 on applies
+to both.
+
 1. Confirm the target team with the PM.
 2. Create the project in the issue tracker under that team, in `Backlog`.
 3. Write the business-requirements document itself as a Linear **document**
@@ -379,7 +401,27 @@ creation the same way a placeholder does.
 
    Mark the design issue with the label `design:asset`, or the team's
    equivalent, so the Specification Agent and the designer can find it.
-5. Report the project URL and the document link.
+
+   An existing engagement already has its design issue. Never create a second
+   one: the Specification Agent reads one design issue per engagement, and the
+   designer's standing rules span every document in it. Create one only if
+   the engagement has none.
+4c. **Settle the grouping.** Ask the PM which grouping this document's work
+   goes in: an existing one, or a new one. Create a new grouping only on the
+   PM's word, because in some trackers a grouping carries release planning
+   that is the team's own. Give a new grouping the document's area as its
+   name, and a description linking the requirements document. The intake
+   request names the grouping. The Intake Agent only ever uses a grouping that
+   already exists.
+4d. **Write the intake request** (see *The intake request*) as a new
+   top-level comment on the engagement. Write it in full yourself; it needs no
+   separate approval. The PM's applying `ready for intake` is the approval,
+   and until then the PM may edit the comment. A change after the label is
+   applied goes in as a new reply, because the Intake Agent reads the thread
+   as it stands when it starts. New evidence goes on the document's evidence issue,
+   never in a reply: the app collects files by following the request's own
+   links, and a reply's are not followed.
+5. Report the engagement's link, the document's link and the request's link.
 
 In the project description, alongside the summary, the BRD link, and a link
 to the design issue, include an **"Attached documents & evidence" legend**.
@@ -400,6 +442,31 @@ it. It is part of a well-formed project.
 6. Do **not** apply the `ready for intake` label, and say so. Applying it is
    the PM's act. It is the spend decision that wakes the Intake Agent.
 
+### Placing into an existing engagement
+
+The engagement already holds earlier requirements documents and the work cut
+from them. The Intake Agent wakes on an engagement in `Backlog` carrying
+`ready for intake`, so a new request starts by resetting the engagement:
+
+1. **Check that no intake is open.** If the engagement carries `ready for
+   intake` or `intake:awaiting-approval`, an earlier request is still being
+   worked, and a reset would strand its checkpoint. Stop and tell the PM to
+   finish or withdraw that one first.
+2. **Add the document** to the engagement, and its evidence the usual way
+   (steps 3 and 4), with an evidence issue of its own so each document's
+   evidence stays apart.
+3. **Reset the engagement.** Move it to `Backlog`. Remove the Intake Agent's
+   own labels, `ready for eval` and `intake:awaiting-approval`, and nothing
+   else: other labels may be someone else's. Where the tracker's label write
+   replaces the whole set, read the current labels first and pass back every
+   one you are not removing.
+4. Continue from step 4b. The design issue already exists; settle the
+   grouping; write the intake request.
+
+The engagement reads as not started until the Intake Agent approves the cut
+and moves it back to In Progress. Each document's own progress shows in its
+grouping.
+
 ## After creation — editing and handoff
 
 The document is a human-owned artifact, human-editable for its life. Before
@@ -415,6 +482,111 @@ rather than slicing past them. Post-label edits are permitted but deliberate.
 Significant changes deserve a thread comment saying what changed. A document
 that has drifted far from a slicing that already happened is a regeneration
 candidate.
+
+## The intake request
+
+Every Intake run starts from one: a top-level comment on the engagement,
+written before the PM applies `ready for intake`. It is complete context, not
+a pointer. The Intake Agent reads it first, treats everything else in the
+engagement as context, and checks it against this section. It names one of two
+kinds, and an engagement never has more than one request open at a time.
+
+**Link only what this run should see.** Link the requirements document and its
+evidence, and nothing else. Name every other document by its title, and every
+other issue (an existing epic, work already done) by its identifier, with no
+link. The app collects the files the Intake Agent sees by following the
+request's links, so a linked sibling document brings all of its evidence into
+a run that does not need it. The Intake Agent can still read anything named.
+
+**Both kinds open with:**
+
+1. **The kind**, in the first line: `Intake request: new requirements
+   document` or `Intake request: epic`, then a short title.
+2. **The requirements document**, by title and link. For an epic request, also
+   the capability rows it covers, by their ids in the document.
+3. **The grouping** the work goes in, by name. It already exists.
+4. **What a person can do afterwards, and why**, in a paragraph of business
+   terms.
+
+**A new requirements document adds:**
+
+5. **Its evidence:** its evidence issue and text documents, and its design
+   order of work if the designer was in the session.
+6. **What is already here, as context only:** every earlier requirements
+   document in the engagement, by title and without a link, and where it
+   stands, for example
+   "sliced; its epics are in the Payments grouping". The Intake Agent never
+   re-slices them or touches their epics.
+7. **Where they meet:** what the cross-document check found. Rows whose
+   resolution touches another document, naming both rows. Capabilities moved
+   here from another document, or from here to another. Work here that waits
+   on another document's epic, naming the epic.
+8. **The ask:** propose slices for this document only, with an order.
+
+**An epic request adds:**
+
+5. **In scope**, as numbered items. Each item names the rows it covers, is
+   tagged `[happy path]`, `[likely error]` or `[edge case]`, and quotes any
+   decision behind it with who made it and when. An estimate may follow each
+   item. Sizing is human, so an estimate is welcome and never required.
+6. **Out of scope**, in three groups:
+   - **Later, with a named home:** another requirements document, a later
+     epic, or a parked list, named.
+   - **Covered by work already done:** naming the issue that did it, by
+     identifier.
+   - **Not built on purpose:** with who decided and when.
+7. **Depends on:** epics in the engagement this one waits on, by identifier,
+   or "No blocking dependencies."
+8. **Questions**, each for the architect or the designer, each marked as
+   blocking the cut or not.
+9. **The ask:** cut this as one epic, and propose nothing else.
+
+The request carries no technical content, the same as the document. What a
+service, an API or a data model should do is a question for the architect,
+asked in the Questions part, never a line of scope.
+
+## Requesting an epic
+
+The second job. A requirements document is already placed and sliced in part,
+and the PM wants the next epic cut from it. The PM usually brings notes:
+which rows, what was decided since the document was written, what turned out
+to be built already. The designer is often in the session too.
+
+The document and everything recorded against it is the history this request
+assumes. Do not re-open what it settled. Read, before anything else:
+
+- the requirements document, including its scope boundary and the dated notes
+  on its resolved rows;
+- the engagement's thread: earlier intake requests, slice maps and record
+  comments, which name the rows each existing epic covers;
+- the epics already cut from this document, and their groupings;
+- the design issue's standing rules.
+
+Then work the request with the PM, one item at a time, the way the
+capability map is worked:
+
+1. **Say which rows the PM's notes point at,** and which of those an existing
+   epic already covers. A row two epics claim is a conflict to settle now.
+2. **For each in-scope item,** state what the document and the evidence say,
+   offer a wording and the case against it, and record the PM's decision in
+   the PM's words, attributed and dated. Tag it happy path, likely error or
+   edge case.
+3. **Sort what is left out** into the three out-of-scope groups. Every left-out
+   row gets exactly one home. "Not planned" is not a home: an item is parked
+   with a named home, already covered, or not built on purpose.
+4. **Name what this epic waits on,** and the questions it leaves for the
+   architect or the designer.
+5. **Turn any technical line into a question.** A PM's note often says how
+   something should be built; that is the architect's to answer.
+
+A decision that changes the requirements document itself, such as a row
+moved to another document or resolved `out`, goes into the document as well,
+with the same dated note a resolved row gets. The request and the document
+must agree.
+
+When the request is ready, place it: follow *Placing into an existing
+engagement* from step 1, skipping step 2, since no document is added. Write the
+request, report its link, and do not apply `ready for intake`.
 
 ## Rules
 
@@ -438,7 +610,10 @@ candidate.
   resolution, and the set never stands in for the designer's per-area asset.
   Mark every image that shows something `out` or demo convention. No agent
   re-captures after the document is placed.
-- Never apply the intake label.
+- Never apply the intake label. Write the intake request in full before the
+  PM does; it is what the Intake Agent works from.
+- Never reset an engagement while an intake is open.
+- Never create a grouping or a design issue the PM did not ask for.
 - Stop on placeholders and unconfirmed decisions. Neither enters the pipeline.
 - The document's downstream consumers are agents. Write for semantic
   precision. The PM reads it too, so keep it scannable. Do not trade accuracy

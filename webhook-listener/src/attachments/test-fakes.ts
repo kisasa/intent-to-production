@@ -4,7 +4,7 @@
  */
 
 import type { Logger } from "../logger.js";
-import type { EvidenceIssue, EvidenceProject } from "./evidence-walker.js";
+import type { EvidenceComment, EvidenceIssue, EvidenceProject } from "./evidence-walker.js";
 import { DownloadTooLargeError, type DownloadedFile, type LinearEvidenceClient } from "./linear-evidence-source.js";
 import type { AnthropicFilesClient } from "./attachment-preload.js";
 
@@ -24,6 +24,7 @@ export interface FakeTracker {
   issues?: Record<string, EvidenceIssue>;
   documents?: Record<string, string>;
   designIssueIds?: Record<string, string[]>;
+  projectComments?: Record<string, EvidenceComment[]>;
   files?: Record<string, DownloadedFile | Error>;
 }
 
@@ -32,6 +33,7 @@ export function fakeLinear(tracker: FakeTracker): LinearEvidenceClient & { issue
   return {
     issueLookups: issueLookups,
     getProject: async (id) => tracker.projects?.[id] ?? null,
+    getProjectComments: async (id) => tracker.projectComments?.[id] ?? [],
     getIssue: async (ref) => {
       issueLookups.push(ref);
       return tracker.issues?.[ref] ?? null;

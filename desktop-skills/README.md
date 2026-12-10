@@ -12,7 +12,9 @@ has a skill; a skill used by two roles appears under both.
 
 - [`business-requirements-writing`](../skills/business-requirements-writing/SKILL.md)
   (in `skills/`) — turning raw evidence into a business-requirements document
-  and placing it into the pipeline as a tracker project.
+  and placing it into the pipeline, in a new engagement or one that already
+  exists; and requesting the next epic from a document already placed. Both end
+  in an intake request, the comment the Intake Agent works from.
 
 ## Designer
 

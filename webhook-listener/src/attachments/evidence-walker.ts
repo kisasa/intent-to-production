@@ -42,9 +42,16 @@ export interface EvidenceProject {
   documentContents: string[];
 }
 
+// A top-level comment on a project; createdAt is an ISO 8601 timestamp.
+export interface EvidenceComment {
+  body: string;
+  createdAt: string;
+}
+
 /** The read-only tracker lookups the walker needs, injectable for tests. */
 export interface EvidenceSource {
   getProject(projectId: string): Promise<EvidenceProject | null>;
+  getProjectComments(projectId: string): Promise<EvidenceComment[]>;
   getIssue(issueIdOrIdentifier: string): Promise<EvidenceIssue | null>;
   getDocumentContent(documentIdOrSlug: string): Promise<string | null>;
   findDesignIssueIds(projectId: string): Promise<string[]>;
@@ -85,6 +92,24 @@ const ALWAYS_FOLLOWED_LABELS = new Set(["design:asset", "evidence"]);
 export function isClosedWork(issue: EvidenceIssue): boolean {
   if (!issue.stateType || !CLOSED_STATE_TYPES.has(issue.stateType)) return false;
   return !(issue.labels ?? []).some((l) => ALWAYS_FOLLOWED_LABELS.has(l.toLowerCase()));
+}
+
+// The first line of an intake request names its kind
+// (business-requirements-writing, "The intake request"). Matched after any
+// leading markdown, since a rendered heading or bold can come back either way.
+const INTAKE_REQUEST_FIRST_LINE = /^[\s#*_>]*intake request\s*:/i;
+
+/**
+ * The intake request an Intake run is for: the latest top-level comment whose
+ * first line names it as one. Null when the engagement has none.
+ */
+export function findIntakeRequest(comments: EvidenceComment[]): EvidenceComment | null {
+  let latest: EvidenceComment | null = null;
+  for (const c of comments) {
+    if (!INTAKE_REQUEST_FIRST_LINE.test(c.body)) continue;
+    if (!latest || Date.parse(c.createdAt) > Date.parse(latest.createdAt)) latest = c;
+  }
+  return latest;
 }
 
 export type EvidenceScope = { kind: "project"; projectId: string } | { kind: "epic"; issueId: string };
@@ -137,10 +162,22 @@ export async function walkEvidence(
   }
 
   if (scope.kind === "project") {
-    const project = await source.getProject(scope.projectId);
-    if (!project) throw new Error(`evidence walk: project ${scope.projectId} not found`);
-    enqueueFrom(project.content, 1);
-    for (const content of project.documentContents) enqueueFrom(content, 1);
+    // An engagement can hold several requirements documents, and a run is
+    // for one of them. The intake request links that document and its
+    // evidence and names everything else without a link, so starting from it
+    // brings in this run's evidence and not the others'. Without a request,
+    // every document in the engagement is a starting point, as before.
+    const request = findIntakeRequest(await source.getProjectComments(scope.projectId));
+    if (request) {
+      log.debug(`evidence walk: starting from the intake request posted ${request.createdAt}`);
+      enqueueFrom(request.body, 1);
+    } else {
+      log.debug("evidence walk: no intake request on the engagement; starting from every document in it");
+      const project = await source.getProject(scope.projectId);
+      if (!project) throw new Error(`evidence walk: project ${scope.projectId} not found`);
+      enqueueFrom(project.content, 1);
+      for (const content of project.documentContents) enqueueFrom(content, 1);
+    }
     await seedDesignIssues(scope.projectId);
   } else {
     const epic = await source.getIssue(scope.issueId);

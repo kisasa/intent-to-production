@@ -72,12 +72,16 @@ this vocabulary ("Framework terms name a role, not a tracker's object").
 
 1. **Business requirements.** A PM turns evidence into a requirements
    document in a session with the `business-requirements-writing` skill,
-   resolving every capability in the room, and places it in the tracker.
-   The PM applies `ready for intake`.
+   resolving every capability in the room, and places it in the tracker,
+   in a new engagement or one that already holds the client's other
+   documents. The skill writes an intake request saying what Intake should
+   do. The PM applies `ready for intake`.
 2. **Intake.** The Intake Agent slices the document into epics whose
    boundaries match the areas the designer will work, proposes an order,
    and checkpoints with the PM and the designer. Only the epics the designer
-   is starting with are released.
+   is starting with are released. Later, the PM can request one epic at a
+   time from a placed document; Intake cuts that one and checks it against
+   the rest of the engagement.
 3. **Specification.** A human moves a released epic into Evaluation once the
    designer's assets for that area are attached; the Specification Agent then
    reads them and the codebase and produces the API map: design touchpoints

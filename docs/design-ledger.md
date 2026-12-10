@@ -6608,3 +6608,128 @@ tracker: the names of its tools, and the adapters in `webhook-listener` and
 **Scope.** Text added or rewritten from this date uses the role terms. Existing
 uses of "project" are not renamed by this decision; they change when the text
 around them does.
+
+## The intake request: one engagement, many requirements documents, one epic at a time (2026-12-10)
+
+**Observation.** On one engagement the designer, who is also its PM, kept a
+single tracker container for the client's work instead of one per requirements
+document, and collected each document's epics and stories in a grouping. To
+bring in a new document she reset the engagement by hand: back to Backlog, the
+Intake Agent's labels cleared, the document added, a comment describing the
+new work, then `ready for intake`. The thread showed the same reset used far
+more often for something else. Since late October, about fourteen of twenty
+Intake runs began with her request for one specific epic, cut from a document
+already placed: rows named, each in-scope item tagged happy path or edge case
+with her dated decisions, out of scope sorted into later with a named home,
+covered by work already done, and not built on purpose. Intake proposed exactly
+that slice. A nineteen-slice map proposed in October was never answered. The
+writing skill always created a new container, Intake read "the" requirements
+document, and nothing placed work in a grouping. The practice worked because
+her comments were carefully prepared.
+
+**Rule: the reset is how work enters intake, and every run starts from an
+intake request.** The request is a top-level comment on the engagement, written
+in full by the writing skill before the PM applies `ready for intake`. The
+label is the approval; until then the request is the PM's to edit, and a change
+afterwards is a new reply. Its form lives in `business-requirements-writing`,
+which Intake already loads as its input contract. It has two kinds. A new
+requirements document names its evidence, the engagement's other documents as
+context only, and where they meet. An epic request names the rows, in-scope
+items tagged happy path, likely error or edge case with their decisions,
+out of scope in the three groups, dependencies and questions, and asks for one
+slice. Only one request is open on an engagement at a time: the skill refuses
+to reset while `ready for intake` or `intake:awaiting-approval` is on it.
+
+**Rule: the writing skill does both jobs.** It already knows how a document was
+written and what was decided, and an epic request assumes that history and asks
+only for the specifics of one cut. At placement it asks whether the document
+joins a new engagement or an existing one. For an existing one it adds the
+document beside the others, reuses the engagement's design issue and surface
+registry, and resets.
+
+**Rule: Intake reads the request first and treats everything else as
+context.** It never re-slices an earlier document or touches an existing epic.
+For an epic request it proposes the one slice, and instead of whole-document
+coverage checks three things a person cannot easily see from inside one
+request: a row an existing epic already covers, a conflict with the document,
+the thread or the standing rules, and the epic contract. No request, or one
+whose kind it cannot tell, is a question, never an inference from which
+document looks unsliced.
+
+**Rule: agents use groupings and never create them.** Intake places each epic
+in the grouping the request names, and Decompose places each story in its
+epic's grouping. The writing skill creates a grouping only on the PM's word,
+because in some trackers a grouping carries release planning that belongs to
+the team.
+
+**What was weighed and set aside.** A grouping as the requirements document's
+home: no tracker lets a grouping hold a document, a status or a thread, so it
+can carry none of what Intake needs. A separate skill for epic requests: it
+would have shared little with the writing skill but the reset, and split the
+document's history from the requests made against it. Having the writing skill
+confirm the engagement's surfaces at placement: where a surface lives is the
+architect's answer and too technical for the PM's session, and Specification
+already checks every surface against the code. Agents creating groupings:
+see above.
+
+## The listener shrinks an image Claude could not see whole, instead of setting it aside (2026-12-10)
+
+**Observation.** A designer reported that full-size screen captures in a
+requirements document's evidence did not reach Claude, and had taught herself
+to save each one at "the smallest readable PNG size". The listener sent an
+image to the code sandbox, where Claude can open a file but never see it,
+whenever a request carried more than 20 images and documents and the image was
+over 2000 px a side. Re-reading the API's vision documentation showed three
+things. The model never sees more than 2576 px on an image's long edge (1568
+on models before Claude 4.7): the API shrinks anything bigger first. The
+many-image side limit is 3000 px, not 2000. On the Anthropic API, PDFs do not
+count toward the 20; they do only on Bedrock and Google-managed Vertex, which
+the listener does not call.
+
+**Rule.** Before an image is measured or placed, the listener shrinks any
+image whose long edge is over 2576 px to that size, keeping its format and
+aspect ratio and turning a rotated JPEG upright. A copy at the model's own
+maximum loses nothing the model would have seen, so the person preparing
+evidence never sizes captures by hand. The many-image limit is 3000 px a side
+and counts images only. The manifest names each shrunk image and its original
+size. GIFs, and images the library can't read, are sent as they are and keep
+the old rules.
+
+**What was weighed and set aside.** Asking people to export smaller captures:
+it is the workaround the designer already found, and it fails silently when
+forgotten. Sending the original to the sandbox beside the shrunk copy, for
+zooming: it doubles what the small listener process holds and uploads, for
+detail no run has asked for. Matching the visual-token ceiling exactly: the API
+already applies it, and the long edge alone keeps every image under the
+many-image limit.
+
+## Intake's evidence walk starts from the intake request (2026-12-10)
+
+**Observation.** With one engagement holding several requirements documents,
+the listener's evidence walk for Intake started from the engagement's
+description and every document in it. Each run therefore collected every
+document's evidence, attachments of documents nobody had asked about, on the
+same 250K-token budget and 40-lookup ceiling as the evidence that mattered.
+Reading the tracker's API for the fix showed that a project's own `comments`
+field returned nothing for projects whose threads held dozens of comments;
+the root comments query, filtered by project, returns them.
+
+**Rule.** The walk for Intake starts from the intake request, the latest
+top-level comment whose first line starts `Intake request:`, plus the design
+issue as before. The request links the requirements document and its
+evidence and nothing else: other documents are named by title and other
+issues by identifier, and the walk never follows a bare identifier. A run
+therefore sees this document's files, and the Intake Agent can still read
+anything named through the tracker connector. New evidence goes on the
+document's evidence issue rather than in a reply to the request, because only
+the request's own links are followed. An engagement with no request is walked
+as before, from its description and every document.
+
+**What was weighed and set aside.** Having the listener work out which link
+in the request is the document by its position in the request's form: it
+would break the first time the form's order changed, where "a link means
+evidence" holds for any order. Following the request's replies: a reply is
+conversation, and following one would let a passing link pull a whole
+document's evidence in. Shrinking images further to save cost instead: the
+difference was about a dollar a run, against captures whose small text
+becomes unreadable.
