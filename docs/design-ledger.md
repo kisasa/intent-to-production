@@ -6567,3 +6567,44 @@ a job to the CI that runs on story PRs, with no framework change.
 The epic-level procedure stands as it was: the architect stands the epic up,
 runs the suites, and three people sign off. The GitHub Actions automation on
 the epic's PR stays parked.
+
+## Framework terms name a role, not a tracker's object: engagement, requirements document, grouping (2026-12-10)
+
+**Observation.** A designer moved an engagement's work from one tracker project
+per requirements document into a single project, grouping each document's
+epics and stories with the tracker's milestones. Working out what the framework
+would need for that, the discussion kept using the tracker's own objects as
+framework concepts. The framework's documentation already says "issue tracker"
+rather than a product name, but its agents and skills say "project" about a
+hundred times, and the word names a different scope in each tracker. A Linear
+project is one body of work. A Jira project is a whole team's space, closer to
+a Linear team. A GitHub Project is a board that can span repositories.
+"Milestone" differs the same way: inside a project in Linear, inside one
+repository in GitHub, and a fix version in Jira. With support for other
+trackers an open goal, a term borrowed from one tracker misleads the teams on
+the others.
+
+**Rule: framework text names a thing by the role it plays.** Three terms are
+added for the roles that had only tracker names:
+
+- **Engagement:** the container for all of one client's work. It holds what is
+  shared across that client's requirements documents, such as the surface
+  registry and the designer's standing rules.
+- **Requirements document:** the unit the Intake agent slices into epics. It
+  needs its own text, something that triggers Intake, a status and a thread for
+  the slice checkpoint.
+- **Grouping:** how the epics and stories that came from one requirements
+  document are collected on the board. A grouping holds work; it carries no
+  document, trigger, status or thread of its own.
+
+Epic, story, status, label, thread and document keep their framework meanings.
+Where a tracker lacks one of them, supplying it is that tracker's adapter's
+job, not a change to the framework's vocabulary.
+
+A tracker's own object names appear only where the framework talks to that
+tracker: the names of its tools, and the adapters in `webhook-listener` and
+`dispatch-worker`.
+
+**Scope.** Text added or rewritten from this date uses the role terms. Existing
+uses of "project" are not renamed by this decision; they change when the text
+around them does.

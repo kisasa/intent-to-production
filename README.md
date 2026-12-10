@@ -25,12 +25,55 @@ it is any good, and ticks off what they checked. Which also means knowing when
 not to add an agent: there is no code-review agent here, because CI does the
 mechanical half of review already and the rest is judgment.
 
+## Vocabulary
+
+> [!IMPORTANT]
+> **The pipeline is written for any issue tracker, so it never names one
+> tracker's objects.** Anything written in this repository, whether an
+> agent, a skill, a document or a comment, uses the terms below. Before you
+> write or change anything here, use these words, and translate a tracker's own
+> words into them. "Project" and "milestone" are not pipeline words.
+
+A Linear project, a Jira project and a GitHub Project are three different
+sizes of thing. A milestone sits inside a project in Linear, inside one
+repository in GitHub, and is a fix version in Jira. A word borrowed from one
+tracker misleads every team on the others, so the pipeline names each thing
+by the role it plays.
+
+| Term | What it is |
+|---|---|
+| **Engagement** | All of one client's work, and what its requirements documents share, such as where each surface lives and the designer's standing rules. |
+| **Requirements document** | What a PM writes: the business problem, the users and the capabilities wanted. It is the unit the Intake Agent slices into epics, so it has its own text, status and thread. |
+| **Grouping** | How the epics and stories cut from one requirements document are collected on the board. It holds work, and nothing else. |
+| **Epic, story** | A slice of a requirements document, and one piece of an epic that one specialist builds. |
+| **Surface** | A place work happens: a repository, or a part of one that has its own conventions file. |
+| **Status, label** | The two signals that move work. A person moves a status, which is a gate. An agent adds a label, which is a signal. |
+| **Issue tracker** | Where all of the above live. Never a product name. |
+
+**Words not to use, and what to say instead:**
+
+| Instead of | Say |
+|---|---|
+| project, workspace (for a client's whole body of work) | engagement |
+| project (for one requirements document) | requirements document |
+| milestone, fix version, cycle | grouping |
+| Linear, Jira, GitHub Projects | issue tracker |
+
+A tracker's own names belong in exactly two places: the names of the tools
+an agent calls, and the adapters in `webhook-listener` and `dispatch-worker`
+that talk to the tracker. Older text that still says "project" is corrected
+when it is next rewritten. New text never adds one.
+
+Linear is the one tracker supported today. There, each requirements document
+is placed as a Linear project. The design ledger records the decision behind
+this vocabulary ("Framework terms name a role, not a tracker's object").
+
 ## How the pipeline flows
 
 1. **Business requirements.** A PM turns evidence into a requirements
    document in a session with the `business-requirements-writing` skill,
-   resolving every capability in the room, and places it in the tracker as a
-   project. The PM applies `ready for intake`.
+   resolving every capability in the room, and places it in the tracker.
+   The PM applies `ready for intake`.
 2. **Intake.** The Intake Agent slices the document into epics whose
    boundaries match the areas the designer will work, proposes an order,
    and checkpoints with the PM and the designer. Only the epics the designer
