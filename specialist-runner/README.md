@@ -17,17 +17,14 @@ one of them through. How to build on each surface — selector strategy, ORM
 patterns, test levels — is that surface's own `CONVENTIONS.md`, not this
 package's concern.
 
-**This doesn't execute the integration or E2E tests it writes.** The
-specialist writes tests and opens a PR; this container is not assumed to be
-able to run a privileged docker-compose stack, so a running-stack suite can't
-execute here. The
-decided design has a GitHub Actions workflow, triggered by the epic's own PR
-into the BRD branch, stand up docker-compose and run them. That workflow is
-deliberately parked: humans stand the BRD branch up after each epic's stories
-merge, run the suite by hand, and sign the epic off in its thread before it
-merges. See [`docs/engagement-readiness.pdf`](../docs/engagement-readiness.pdf)
-(source: [`docs/source/engagement-readiness.md`](../docs/source/engagement-readiness.md))
-for the procedure and `docs/design-ledger.md` for the decision.
+**What it can run is what the image and the launcher give it.** The specialist
+runs every suite the surface's `CONVENTIONS.md` describes that the sandbox can
+run, and reports the rest under **Not run** with the reason. A suite that needs
+a running stack, such as a `docker compose` environment, runs only where the
+deployment provides an engine; this image carries none (see "Extending the
+image"). Separately, the epic is checked against a running system at its close
+(see [`docs/engagement-readiness.pdf`](../docs/engagement-readiness.pdf), source
+[`docs/source/engagement-readiness.md`](../docs/source/engagement-readiness.md)).
 
 A run also clones exactly one target repo (see Known gaps), so integration
 testing is covered only *within* one repo — not an engagement whose backend
@@ -275,6 +272,11 @@ Some needs are less obvious than a missing command:
   the token the runner already receives.
 - **A tool a repository's script installs for itself when missing,** such as
   an `npm install -g`, fails as the `node` user, so it belongs in the image.
+- **A running stack** needs two things. The image needs the `docker` client
+  and its compose plugin. The launcher needs to give the container an engine
+  to reach, either by running it privileged with its own engine or by setting
+  `DOCKER_HOST` to one elsewhere. Neither is here by default, because not
+  every launcher can grant them.
 
 ### Locked-mode restore
 
@@ -302,11 +304,6 @@ resulting lock files committed — a change in that repository, not this one.
   "Extending the image"); this image never learns which tools a repository
   declares. A tool the image lacks is found when a command fails, and the
   specialist reports what it could not run.
-- **No Docker, deliberately, and not coming.** The specialist cannot assume
-  whatever launches it grants privileged mode or a socket mount, which is why integration and E2E execution live in
-  GitHub Actions (design ledger, "Integration and E2E run in GitHub Actions").
-  A criterion that needs a running stack cannot be closed in this sandbox at
-  any toolchain level — it needs a CI check or a human at a terminal.
 - **No sibling-repo reads (parked).** `workspace.ts` clones only
   `SURFACE_REPO`. A full-stack epic's frontend story confirming the real
   backend contract, or integration tests spanning two repos, would need the

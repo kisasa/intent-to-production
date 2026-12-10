@@ -252,10 +252,11 @@ epic.
 
 ## 8. What to expect, honestly
 
-- **The sandbox runs Node, Python and .NET.** On those stacks the
-  specialist runs its own tests and the existing ones before opening the PR;
-  CI is still the independent check. It cannot run the team's full local
-  environment, which is why E2E runs by hand at epic completion.
+- **The specialist runs what its sandbox can.** Each deployment builds the
+  specialist's image and launcher, so what tests it can run before opening the
+  PR is that deployment's choice. A suite it could not run is listed in the
+  PR under **Not run**, with the reason, and the reviewer runs it. CI is still
+  the independent check.
 - **Rebuilds of a story are not idempotent.** Two runs of the same story can
   make opposite decisions, so review before closing a PR unmerged. Closing
   one moves the story back to Todo. Before it can be dispatched again,

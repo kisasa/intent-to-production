@@ -39,10 +39,9 @@ RUN npx --yes playwright@latest install-deps chromium
 # check on your own green" was false, since there was no green to be
 # independent of.
 #
-# Docker is deliberately still absent and is not coming: the specialist cannot
-# assume whatever launches it grants privileged mode or a socket mount, which
-# is why integration and E2E execution live in GitHub Actions (design ledger, "Integration and E2E run in
-# GitHub Actions"). These toolchains close the unit-test gap only.
+# There is no Docker engine or client here. Whether a specialist can stand up
+# a surface's running stack is the deployment's to provide, like any other
+# tool (README, "Extending the image").
 
 # curl is a build dependency of the .NET install below, and is kept rather
 # than removed: a surface's own verification steps are commonly written as
