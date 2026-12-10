@@ -20,8 +20,8 @@ export interface AttachmentBudgetLimits {
   maxTextFileTokens: number;
   // Ceiling on images sent as images in one request.
   maxNativeImages: number;
-  // Above this many image and document blocks in one request, the API applies
-  // a stricter per-image dimension limit to every image in it ...
+  // Above this many images in one request, the API applies a stricter
+  // per-image dimension limit to every image in it ...
   manyImageThreshold: number;
   // ... and rejects an image with a side longer than this many pixels.
   manyImageMaxSide: number;
@@ -45,7 +45,10 @@ export interface BudgetDecision {
 
 /**
  * Which images go in as images. Up to the many-image threshold, any image the
- * classifier accepted. Past it, every image in the request must sit inside the
+ * classifier accepted. Only images count toward the threshold: on the
+ * Anthropic API a PDF does not (the vision documentation, read 2026-12-10;
+ * on Bedrock and Google-managed Vertex it does, and the listener calls
+ * neither). Past it, every image in the request must sit inside the
  * stricter side limit, so the request carries all the images that do (up to
  * the ceiling) and none that don't — unless too few fit for that to beat
  * staying at the threshold. An image whose size is unknown counts as not
@@ -57,12 +60,11 @@ export interface BudgetDecision {
  */
 function placeImages(candidates: BudgetCandidate[], limits: AttachmentBudgetLimits): Map<string, string> {
   const images = candidates.filter((c) => c.kind === "image");
-  const documents = candidates.filter((c) => c.kind === "pdf").length;
   const leftOut = new Map<string, string>();
   const capAt = (kept: BudgetCandidate[], cap: number, reason: string) =>
     kept.slice(cap).forEach((c) => leftOut.set(c.key, reason));
 
-  if (images.length + documents <= limits.manyImageThreshold) {
+  if (images.length <= limits.manyImageThreshold) {
     capAt(images, limits.maxNativeImages, `more than ${limits.maxNativeImages} images in one request`);
     return leftOut;
   }
@@ -71,7 +73,7 @@ function placeImages(candidates: BudgetCandidate[], limits: AttachmentBudgetLimi
     c.dimensions.width <= limits.manyImageMaxSide &&
     c.dimensions.height <= limits.manyImageMaxSide;
   const small = images.filter(fits);
-  if (small.length + documents > limits.manyImageThreshold) {
+  if (small.length > limits.manyImageThreshold) {
     for (const c of images) {
       if (fits(c)) continue;
       leftOut.set(
@@ -86,8 +88,8 @@ function placeImages(candidates: BudgetCandidate[], limits: AttachmentBudgetLimi
   }
   capAt(
     images,
-    Math.max(0, limits.manyImageThreshold - documents),
-    `more than ${limits.manyImageThreshold} images and documents in one request, and too few images under ${limits.manyImageMaxSide} px a side to send more`,
+    limits.manyImageThreshold,
+    `more than ${limits.manyImageThreshold} images in one request, and too few images under ${limits.manyImageMaxSide} px a side to send more`,
   );
   return leftOut;
 }

@@ -216,9 +216,13 @@ those files into the request before the call:
 
 **Which files.** Not every file in the project — a project that runs several
 business-requirements documents accumulates every delivered epic's assets. The
-walker follows the evidence links instead: from the project's content and
-documents (Intake) or the epic (Specification), plus the `design:asset` issue,
-three hops deep, across projects. Every list it reads (an issue's
+walker follows the evidence links instead: from the intake request (Intake)
+or the epic (Specification), plus the `design:asset` issue, three hops deep,
+across projects. The intake request is the latest top-level comment on the
+engagement whose first line starts `Intake request:`. It links only this
+run's requirements document and evidence, so another document's evidence
+stays out. An engagement with no request is walked from its content and every
+document in it. Every list it reads (an issue's
 attachments, a project's documents, the design-issue lookup) is followed to
 its last page; the tracker returns 50 at a time. A closed issue (state type
 completed or canceled) is skipped with everything it links to, since it is
@@ -231,10 +235,17 @@ sandbox, so every sandbox file goes into one tar archive, uploaded as a single
 file. The manifest gives the command to extract it.
 
 **Budget.** 250K tokens of attachments in the prompt, no text file over 100K,
-and up to 100 images (`activation-config.ts`), the API's limit. Past 20 image
-and document blocks the API rejects any image over 2000 px a side, so a
-request that large carries only the images under that limit, and stays at 20
-when too few are.
+and up to 100 images (`activation-config.ts`), the API's limit. Past 20
+images the API rejects any image over 3000 px a side, so a request that large
+carries only the images under that limit, and stays at 20 when too few are.
+PDFs don't count toward the 20 on the Anthropic API.
+
+**Images.** An image whose long edge is over 2576 px, the most any current
+model sees, is shrunk to it before it is sent, keeping its format and shape
+(`attachments/image-fit.ts`, `sharp`). The API would shrink it anyway before
+the model looked, so nothing is lost, and every shrunk image fits under the
+many-image limit. The manifest says when an image was shrunk and from what
+size. GIFs and images that can't be read are sent as they are.
 Anything over goes to the sandbox and the manifest says why. The pre-flight
 ceiling is 600K for system prompt, attachments and template together. It adds
 each file's own measured cost to a count of the text, because the counting

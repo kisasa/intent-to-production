@@ -6608,3 +6608,460 @@ tracker: the names of its tools, and the adapters in `webhook-listener` and
 **Scope.** Text added or rewritten from this date uses the role terms. Existing
 uses of "project" are not renamed by this decision; they change when the text
 around them does.
+
+## The intake request: one engagement, many requirements documents, one epic at a time (2026-12-10)
+
+**Observation.** On one engagement the designer, who is also its PM, kept a
+single tracker container for the client's work instead of one per requirements
+document, and collected each document's epics and stories in a grouping. To
+bring in a new document she reset the engagement by hand: back to Backlog, the
+Intake Agent's labels cleared, the document added, a comment describing the
+new work, then `ready for intake`. The thread showed the same reset used far
+more often for something else. Since late October, about fourteen of twenty
+Intake runs began with her request for one specific epic, cut from a document
+already placed: rows named, each in-scope item tagged happy path or edge case
+with her dated decisions, out of scope sorted into later with a named home,
+covered by work already done, and not built on purpose. Intake proposed exactly
+that slice. A nineteen-slice map proposed in October was never answered. The
+writing skill always created a new container, Intake read "the" requirements
+document, and nothing placed work in a grouping. The practice worked because
+her comments were carefully prepared.
+
+**Rule: the reset is how work enters intake, and every run starts from an
+intake request.** The request is a top-level comment on the engagement, written
+in full by the writing skill before the PM applies `ready for intake`. The
+label is the approval; until then the request is the PM's to edit, and a change
+afterwards is a new reply. Its form lives in `business-requirements-writing`,
+which Intake already loads as its input contract. It has two kinds. A new
+requirements document names its evidence, the engagement's other documents as
+context only, and where they meet. An epic request names the rows, in-scope
+items tagged happy path, likely error or edge case with their decisions,
+out of scope in the three groups, dependencies and questions, and asks for one
+slice. Only one request is open on an engagement at a time: the skill refuses
+to reset while `ready for intake` or `intake:awaiting-approval` is on it.
+
+**Rule: the writing skill does both jobs.** It already knows how a document was
+written and what was decided, and an epic request assumes that history and asks
+only for the specifics of one cut. At placement it asks whether the document
+joins a new engagement or an existing one. For an existing one it adds the
+document beside the others, reuses the engagement's design issue and surface
+registry, and resets.
+
+**Rule: Intake reads the request first and treats everything else as
+context.** It never re-slices an earlier document or touches an existing epic.
+For an epic request it proposes the one slice, and instead of whole-document
+coverage checks three things a person cannot easily see from inside one
+request: a row an existing epic already covers, a conflict with the document,
+the thread or the standing rules, and the epic contract. No request, or one
+whose kind it cannot tell, is a question, never an inference from which
+document looks unsliced.
+
+**Rule: agents use groupings and never create them.** Intake places each epic
+in the grouping the request names, and Decompose places each story in its
+epic's grouping. The writing skill creates a grouping only on the PM's word,
+because in some trackers a grouping carries release planning that belongs to
+the team.
+
+**What was weighed and set aside.** A grouping as the requirements document's
+home: no tracker lets a grouping hold a document, a status or a thread, so it
+can carry none of what Intake needs. A separate skill for epic requests: it
+would have shared little with the writing skill but the reset, and split the
+document's history from the requests made against it. Having the writing skill
+confirm the engagement's surfaces at placement: where a surface lives is the
+architect's answer and too technical for the PM's session, and Specification
+already checks every surface against the code. Agents creating groupings:
+see above.
+
+## The listener shrinks an image Claude could not see whole, instead of setting it aside (2026-12-10)
+
+**Observation.** A designer reported that full-size screen captures in a
+requirements document's evidence did not reach Claude, and had taught herself
+to save each one at "the smallest readable PNG size". The listener sent an
+image to the code sandbox, where Claude can open a file but never see it,
+whenever a request carried more than 20 images and documents and the image was
+over 2000 px a side. Re-reading the API's vision documentation showed three
+things. The model never sees more than 2576 px on an image's long edge (1568
+on models before Claude 4.7): the API shrinks anything bigger first. The
+many-image side limit is 3000 px, not 2000. On the Anthropic API, PDFs do not
+count toward the 20; they do only on Bedrock and Google-managed Vertex, which
+the listener does not call.
+
+**Rule.** Before an image is measured or placed, the listener shrinks any
+image whose long edge is over 2576 px to that size, keeping its format and
+aspect ratio and turning a rotated JPEG upright. A copy at the model's own
+maximum loses nothing the model would have seen, so the person preparing
+evidence never sizes captures by hand. The many-image limit is 3000 px a side
+and counts images only. The manifest names each shrunk image and its original
+size. GIFs, and images the library can't read, are sent as they are and keep
+the old rules.
+
+**What was weighed and set aside.** Asking people to export smaller captures:
+it is the workaround the designer already found, and it fails silently when
+forgotten. Sending the original to the sandbox beside the shrunk copy, for
+zooming: it doubles what the small listener process holds and uploads, for
+detail no run has asked for. Matching the visual-token ceiling exactly: the API
+already applies it, and the long edge alone keeps every image under the
+many-image limit.
+
+## Intake's evidence walk starts from the intake request (2026-12-10)
+
+**Observation.** With one engagement holding several requirements documents,
+the listener's evidence walk for Intake started from the engagement's
+description and every document in it. Each run therefore collected every
+document's evidence, attachments of documents nobody had asked about, on the
+same 250K-token budget and 40-lookup ceiling as the evidence that mattered.
+Reading the tracker's API for the fix showed that a project's own `comments`
+field returned nothing for projects whose threads held dozens of comments;
+the root comments query, filtered by project, returns them.
+
+**Rule.** The walk for Intake starts from the intake request, the latest
+top-level comment whose first line starts `Intake request:`, plus the design
+issue as before. The request links the requirements document and its
+evidence and nothing else: other documents are named by title and other
+issues by identifier, and the walk never follows a bare identifier. A run
+therefore sees this document's files, and the Intake Agent can still read
+anything named through the tracker connector. New evidence goes on the
+document's evidence issue rather than in a reply to the request, because only
+the request's own links are followed. An engagement with no request is walked
+as before, from its description and every document.
+
+**What was weighed and set aside.** Having the listener work out which link
+in the request is the document by its position in the request's form: it
+would break the first time the form's order changed, where "a link means
+evidence" holds for any order. Following the request's replies: a reply is
+conversation, and following one would let a passing link pull a whole
+document's evidence in. Shrinking images further to save cost instead: the
+difference was about a dollar a run, against captures whose small text
+becomes unreadable.
+
+## designer-answers counts its decisions and records the tricky ones on the engagement (2026-12-10)
+
+**Observation.** A designer working through long rounds of design rows asked
+two things of the skill. She wanted to know the size of a session before
+starting it and where she was in it: her own copy already tagged each question
+happy path, likely error or edge case, but gave no totals and no position. And
+she had built herself a private mechanism: marking an answer `#tricky` filed
+the decision into a document kept outside the tracker, with what was decided,
+why, what people see, where it is recorded and what would reopen it. She uses
+it to answer the client's quick "does it work like this or that?" questions,
+which come to her because nobody else could find the answer.
+
+**Rule.** The skill tags each decision `[happy path]`, `[likely error]` or
+`[edge case]`, brings them in that order, opens with the totals by tag and
+overall, and starts each with its position, such as "Decision 4 of 16". Rows
+the evidence settled are not counted. A decision marked `#tricky` gets an
+entry in the engagement's `Tricky decisions` document in the tracker, under its
+epic's heading, newest epic first, in her five parts. The entry is written in
+the same approved batch as the reply's other edits, before the comment, and
+says nothing the reply does not.
+
+**What was weighed and set aside.** Keeping the record where she kept it: only
+she could find it, and the people answering those questions are the PM, the
+architect and whoever talks to the client. Keeping the decision itself in the
+document: the reply is the record, and a second full copy would drift from it,
+so the entry summarises and points.
+
+## designer-answers sends a decision's loose ends to their homes (2026-12-10)
+
+**Observation.** After one designer session's reply was posted, four pieces
+of work the decisions implied were left over, outside the epic: a rule that
+should bind every later epic, a wrong colour in another epic's resolved map, two
+screens already built with wording the decisions ruled out, and corrections to
+the designer's own prototype. The session found them only at the end, and
+worked out a home for each from scratch: the design issue, a comment on the
+other epic, a new standalone epic, and a patch file because the connector could
+not push. The skill knew two kinds of change, edits to this epic before the
+comment and nothing after it, and taken literally its "edit nothing once the
+comment is up" forbade all four.
+
+**Rule.** A loose end is recorded in the draft file when it is found and listed
+under "carried forward" in the statement the designer approves. After posting,
+each is offered on its own with its own approval, and goes to a fixed home: a
+standing rule to the design issue's description in the designer's words; a
+correction to another epic as a comment there, never an edit to its map; built
+work as a new epic through `ad-hoc-epic-creation`; design assets to the
+designer, pushed only with access and their word. "Edit nothing once the
+comment is up" covers this epic and what the running agent reads for it.
+
+## Dispatch finds a renamed issue's branch by its identifier (2026-12-10)
+
+**Observation.** On 8 and 9 December, story dispatches under one epic failed
+with "Could not read epic branch … GitHub returned 404", and the branch name in
+the two errors differed. The epic had been renamed between them. The tracker
+builds an issue's branch name from its identifier and its current title, so a
+rename moves the name while the branch cut under the old one stays where it
+was. Every story dispatched under the renamed epic failed and went back to
+To-Do; renaming the epic back is what made dispatch work again. Fourteen
+renamed issues checked on the same day all carried a branch name built from
+the new title.
+
+**Rule.** The branch step looks for a branch under the tracker's name first.
+When it isn't there, it lists the branches starting with the issue's
+identifier and the dash after it (`proj-10-`, which never matches
+`proj-101-`). One match is used. None fails as before. Several fail the
+dispatch and name them, because which one is meant is a person's call. The
+same lookup runs for the story branch before one is created, so a story
+renamed between dispatches reuses its old branch and the abandoned-work check
+runs on it rather than being skipped by a fresh branch beside it. The step
+returns the names it settled on, and the specialist's environment, the PR
+lookup and revision rounds use those. A run started before the step returned
+names replays with none, and keeps the tracker's names it already had.
+
+**Set aside.** Recording the branch name on the issue at first dispatch, and
+reading it back later: it adds stored state, a write to the tracker the app
+would own, and still misses an epic renamed before any of its stories was
+dispatched. Asking people not to rename in-flight issues: a rule nobody can see
+on the board is one that breaks again.
+
+## Wrapping up a requirements document is the writing skill's third job (2026-12-10)
+
+**Observation.** On 8 December the PM, with the designer's role in the same
+person, finished one requirements document as its epics neared completion,
+by hand in a long session. Every row not built was sent somewhere: parked for
+a later follow-up epic, moved to another requirements document by name,
+design debt, de-scoped by the client, or deleted. "Not planned" was tried as a
+home and dropped; each such item was re-decided as parked or deleted. The
+document was rewritten so its capability map held only built rows, with one
+section for everything else, and its scope boundary and open-items sections
+went. A parity check against the code of the system being replaced turned up
+seven gaps, each settled the same way. The epics' design records were read
+for decisions the client's support would need explained, one epic first, then
+the rest. The session ended in a review message for the architect, which the
+PM posted. Three times, what someone remembered differed from the record, and
+checking the record first decided it. The PM was explicit that this is not
+the engagement finishing: an engagement holds many documents.
+
+**Rule.** `business-requirements-writing` gains a third job, *Wrapping up a
+requirements document*, with those homes and that order. It finishes one
+document and never moves, resets or closes the engagement. Tricky decisions go
+in the engagement's `Tricky decisions` document in the form `designer-answers`
+uses, and the document gets a short table linking to it. Parity gaps are
+recorded in business terms, with the code as evidence only. When a new
+document is written, the cross-document check reads wrapped-up siblings for
+rows moved to it, so a row moved to a document that did not yet exist is
+picked up when it is written.
+
+**Set aside.** A separate wrap-up skill: the wrap-up changes the document's
+form, which this skill defines, and the moved rows are the next document's
+starting rows, which this skill writes. A separate parity document: each gap
+gets a home in the requirements document like any other row, so a second
+record would only drift. The user-acceptance pass and its final epic, which
+the PM planned after the architect's review: it had not been run, so there is
+nothing yet to base a rule on.
+
+## architect-answers lists what it settled without the architect (2026-12-10)
+
+**Observation.** Across four architect sessions in early December, two
+opposite failures kept costing time. In one, Claude reported that every
+remaining row "settles from the code"; the architect asked "You don't have any
+questions for me?", and three judgement calls came out, then a fourth and two
+weak spots on later "are you happy" checks. The architect asked "happy?"
+before every post, because "ready" was not trusted. In another, Claude asked
+the architect to choose things the code had already settled, and was told so.
+The skill already forbade both. Writing that rule again would not have changed
+either session.
+
+**Rule.** A row is settled by the code only when the code leaves one answer;
+a choice between answers the code allows is the architect's, however small.
+Every row settled without the architect is kept in a list with the line of
+evidence that settled it, and the approval statement carries that list. The
+skill still settles what the code settles, and the architect sees each of
+those decisions before approving, rather than finding them by asking.
+
+## An architect question says where it happens and why it comes up now (2026-12-10)
+
+**Observation.** In the same December architect sessions, questions in the
+skill's shape still left the architect asking what they were for: "What is the
+ask for this work?", "You've got to give me some context … instead of dropping
+the ask out of thin air", "I am lost", "I don't understand whats being asked?".
+Each question had named its case, but not which screen or service it was in,
+or what had made it a question at that moment.
+
+**Rule.** Each open row now opens with where it happens (the screen, flow or
+service) and why it comes up now: what in the map, the code or an earlier
+answer raised it.
+
+## A decision that raises new questions is restated before they are worked (2026-12-10)
+
+**Observation.** In one December architect session, the architect stated a
+rule about the product's two data modes. Claude read it as asking for more
+than it said, and built three follow-up questions, a filter change and an
+enforcement question on that reading, over about five hours, along with a
+posted reply that was later withdrawn. Part of the reading rested on a code
+comment mistaken for code. The architect ended it: "You are looking way too
+deep into mode … We don't need a lot of provision to guard against this."
+
+**Rule.** When an architect's decision raises new questions, Claude first
+restates the decision in one sentence, as what the system will do, and asks
+whether that is what was meant, before working any of them.
+
+## An architect question says what the product already does before giving options (2026-12-10)
+
+**Observation.** In one December architect session, Claude proposed a
+complex way to answer a row, and the architect found the simpler one himself
+in an existing search: "I am a little concerned that you didn't find that in
+transactions search and was proposing much more complex solution." In the
+same session Claude's options followed another agent's framing and a
+neighbouring epic's plan, which the architect questioned, and an option
+the architect thought might be easy had been listed as unchecked.
+
+**Rule.** Each open row's "what the code shows" now includes what the
+product already does near the case (an existing search, screen, query or
+data already loaded), looked for before options are built. Options another
+agent, issue or epic proposed are leads, checked against the code like any
+other, and their framing does not set the question's.
+
+## architect-answers makes each conventions offer once and gathers them for approval (2026-12-10)
+
+**Observation.** In one December architect session, the offer to add a
+standing rule to a surface's conventions file was made eight times across the
+session and answered once. In another, offers stayed open for hours, and one
+was dropped without an answer. Repeating the offer in every message turned a
+useful step into noise the architect stopped reading.
+
+**Rule.** Each conventions offer is made once, when the rule is stated, and
+kept in a list in the draft file. The approval statement carries every offer
+not yet answered, where the architect accepts or declines them together. An
+offer left unanswered once the reply is posted is dropped, and nothing is
+written.
+
+## A follow-up review reads only what changed since the last one (2026-12-10)
+
+**Observation.** In December architect sessions, independent reviews caught
+real errors (one reply promised text that shrinks to fit, which the PDF
+library cannot do below a floor), but each new round re-read the whole reply
+and reopened settled rows: nine questions from one round, seven from the
+next. The architect broke off a third round ("Really hoping to move past
+review") and four sets of changes went to approval unreviewed. In another
+session, a row added after the review was never reviewed at all.
+
+**Rule.** After the first review, a follow-up review gets only the rows that
+changed or were added since, plus the rows those changes touch. Rows the last
+review passed, and nothing has touched since, are not re-read. A follow-up
+that finds nothing new ends the reviewing.
+
+## The architect may answer design rows for the designer, on their word (2026-12-10)
+
+**Observation.** In one December architect session, the design gate was the
+only thing holding an epic, and the designer was not available. The architect
+told Claude to answer the design rows: "Be direct with the response we want
+to speak for her and clear the design gate." The skill refused at first,
+because design rows are not the architect's, and the architect had to insist
+before Claude posted the answers.
+
+**Rule.** architect-answers still never answers a design row on its own. It
+does when the architect says so in that session: only the rows they name, in
+their words, posted as a reply of its own that says it answers for the
+designer at the architect's word and names the designer. A row the designer
+has already answered is never answered again, and the instruction does not
+carry into another session.
+
+## epic-close keeps a deferred lessons draft where a later session can find it (2026-12-10)
+
+**Observation.** In two of three December epic closes, the architect merged
+before the lessons, as the skill allows, and held the lessons for later on
+purpose. Doing them after the merge, often in another session, is the
+architect's practice. What put them at risk was where the drafts lived: one
+only in a scratch folder that a cleanup can clear, the other only in the
+conversation, which survived because the architect saved a transcript.
+
+**Rule.** When the lessons wait past the merge, the skill saves its draft
+beside the epic's other working files and says where in the close-out
+summary. A later session starts from that draft and checks each lesson
+against what has happened since before bringing it to the architect. The
+skill does not hold the close open for the lessons, and does not post them as
+left for now.
+## epic-close offers to bring a stale epic branch up to date before testing (2026-12-10)
+
+**Observation.** In all three December epic closes, the epic branch was
+behind its base when the close began, and each time the architect wanted it
+brought up to date before anything was tested, since that is the code that
+will merge. The skill only said to report it. Each session worked out the
+merge on its own, and in two of them the base moved again before the final
+merge and was judged by hand.
+
+**Rule.** When an epic branch is behind its base, the skill offers to merge
+the base into it (never a rebase, so nothing is force-pushed), away from the
+architect's own checkouts. It shows what comes in and any conflict with a
+proposed resolution, pushes on the architect's word, and tests the merge
+commits. Before the final merge it says whether the base has moved again,
+and what the new commits touch.
+
+## epic-close puts each commit outside the stories to the architect (2026-12-10)
+
+**Observation.** In December epic closes, commits pushed straight to an epic
+branch, with no story and no pull request, turned up in two of three epics:
+several test-only fixes, and one change to how the product removes a replaced
+recurring template, which touched behaviour well outside the epic's
+definition of done. Each was found by accident while reading the branch, and
+each needed the architect's decision ("Accept it") before the evidence could
+be posted. The skill read such commits only for lessons, after the merge.
+
+**Rule.** Step 1 lists every commit on the epic branch that came through no
+story's pull request and is not a merge from its base, with who pushed it,
+what it changes, and whether it touches only tests. The report puts each to
+the architect as accept into this epic, or take out into its own story, and
+the evidence comment records the answer.
+
+## epic-close looks for an existing issue before proposing one (2026-12-10)
+
+**Observation.** In one December epic close, the architect stopped two
+lessons to ask whether an issue already covered them: once to decline a
+lesson because "we already opened another issue about this", then "Wait
+before declining why not have a look and confirm?", and later "Look at the
+open issues. I think there is already one for this." The first was covered in
+part, and became a comment on the existing issue; the second was not, and was
+filed new. Each check happened only because the architect asked.
+
+**Rule.** Before proposing an issue or a story for a lesson, the skill
+searches the target repository's open and recently closed issues and the
+tracker, and says what it found and where it looked. A lesson an existing
+issue covers becomes a comment on that issue with this epic's evidence.
+
+## An epic-close lesson opens with the problem in plain words (2026-12-10)
+
+**Observation.** In one December epic close, a lesson about rate-limit tests
+that fail when the clock minute turns was presented in the skill's fixed
+shape (surface, how often, cause, where the fix belongs) and the architect
+answered "What?". Retold plainly (the problem, what had been done, what was
+still open, what was proposed), it was accepted at once. The shape held the
+facts the record needs but never said what went wrong or why it mattered.
+
+**Rule.** Each lesson opens with two plain sentences, the problem as someone
+new to the epic would understand it and what it cost, before the fixed
+fields.
+
+## A CI run is recorded by its link; only a run nobody else can see needs a screenshot (2026-12-10)
+
+**Observation.** epic-close asked whoever ran a full suite to add a
+screenshot to the epic. In one December close the full run was CI on the
+epic's pull request, which already had a permanent link with the job, commit
+and counts. The architect still had to get a screenshot made, which meant
+driving the browser to capture a page anyone could already open.
+
+**Rule.** A run anyone can open later is recorded by its link, with the
+commit and counts. A screenshot is needed only for a run nobody else can see,
+such as one on a local machine.
+
+## review-story-pr gives a true finding outside the story somewhere to go (2026-12-10)
+
+**Observation.** In one December epic, a story's reviewer found a real gap
+next to the story's work: an agreement whose runs had all been declined never
+showed its warning. The review record marked it "Not worth a round … proposed
+separately as a story", and no story was ever filed. It came back as a failed
+line of the definition of done at the epic's close, and cost a fix and a
+rebuild there. The skill's outcomes had nowhere to put a true finding that
+belonged to no story: "Not worth a round" meant dropped, and nothing followed
+up "raised separately".
+
+**Rule.** A new outcome, Outside the story, is for a true finding worth
+fixing that is not this story's. It is only recorded with something behind
+it: a story filed through ad-hoc-story-creation, or a comment on the epic, on
+the reviewer's word, linked from the record. A finding nobody files stays
+Not worth a round, with that reason.
+
+**Set aside.** The same close proposed that a specialist nearing its turn
+limit push what it has. Declined: the remedy for a story that outgrows its
+budget is for the developer to raise its size or tier label and dispatch it
+again, which gives the run more turns; a half-built pull request is not
+opened.

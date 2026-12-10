@@ -11,7 +11,7 @@
 
 import type { AwaitPullRequestOutcomeInput, PullRequestWatchResult } from "./await-pull-request-outcome.js";
 import type { DependencyCheckResult } from "./check-dependencies.js";
-import type { CreateStoryBranchInput } from "./create-story-branch.js";
+import type { CreateStoryBranchInput, ResolvedBranches } from "./create-story-branch.js";
 import type { DispatchSpecialistInput } from "./dispatch-specialist.js";
 import type { PullRequestReference } from "./find-pull-request.js";
 import type { RepoBase, ResolvedTarget } from "./resolve-surfaces.js";
@@ -20,7 +20,7 @@ import type { Surface, StoryMover } from "./types.js";
 export interface DispatchActivities {
   checkDependencies(storyId: string): Promise<DependencyCheckResult>;
   resolveSurfaces(epicId: string, surfaces: Surface[]): Promise<ResolvedTarget>;
-  createStoryBranch(input: CreateStoryBranchInput): Promise<void>;
+  createStoryBranch(input: CreateStoryBranchInput): Promise<ResolvedBranches | undefined>;
   /** Returns the launcher's opaque handle for the specialist it started. */
   dispatchSpecialist(input: DispatchSpecialistInput): Promise<string>;
   postSpecialistStarted(storyId: string): Promise<string | null>;

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { walkEvidence, type WalkLimits } from "./evidence-walker.js";
+import { findIntakeRequest, walkEvidence, type WalkLimits } from "./evidence-walker.js";
 import { fakeLinear, issue, silentLogger } from "./test-fakes.js";
 
 const LIMITS: WalkLimits = { maxHops: 3, maxNodes: 40 };
@@ -26,6 +26,43 @@ describe("walkEvidence", () => {
       ["template", "PROJ-4"],
     ]);
     expect(linear.issueLookups).not.toContain("PROJ-5");
+  });
+
+  it("starts from the intake request, so another document's evidence stays out", async () => {
+    const doc = (slug: string) => `https://linear.app/example-org/document/requirements-${slug}`;
+    const linear = fakeLinear({
+      projects: {
+        proj: { content: "", documentContents: [`Evidence: ${url("PROJ-1")}`, `Evidence: ${url("PROJ-2")}`] },
+      },
+      projectComments: {
+        proj: [
+          {
+            body: `**Intake request: new requirements document** Refunds\n\nDocument: ${doc("a1b2c3d4e5f6")}\n\nAlready here: Payments (sliced).`,
+            createdAt: "2026-12-10T09:00:00Z",
+          },
+        ],
+      },
+      documents: { a1b2c3d4e5f6: `Evidence: ${url("PROJ-2")}` },
+      issues: {
+        "PROJ-1": issue("PROJ-1", "", [upload("payments-capture")]),
+        "PROJ-2": issue("PROJ-2", "", [upload("refunds-capture")]),
+        "uuid-PROJ-6": issue("PROJ-6", "", [upload("design-rules")]),
+      },
+      designIssueIds: { proj: ["uuid-PROJ-6"] },
+    });
+    const { attachments: found } = await walkEvidence(linear, { kind: "project", projectId: "proj" }, LIMITS, silentLogger);
+    expect(found.map((f) => f.id).sort()).toEqual(["design-rules", "refunds-capture"]);
+    expect(linear.issueLookups).not.toContain("PROJ-1");
+  });
+
+  it("finds the latest intake request, however its first line is formatted", () => {
+    const request = findIntakeRequest([
+      { body: "## Intake request: epic\nRefund approvals", createdAt: "2026-12-01T09:00:00Z" },
+      { body: "Intake request: epic\nPartial refunds", createdAt: "2026-12-09T09:00:00Z" },
+      { body: "Slice map approved. Intake request: none needed", createdAt: "2026-12-10T09:00:00Z" },
+    ]);
+    expect(request?.body).toMatch(/Partial refunds/);
+    expect(findIntakeRequest([{ body: "Kicking this off again", createdAt: "2026-12-10T09:00:00Z" }])).toBeNull();
   });
 
   it("includes the design issue even when nothing links to it", async () => {

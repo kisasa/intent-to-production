@@ -10,7 +10,7 @@
  * downloaded in the same pre-load that listed them, never later in the run.
  */
 
-import type { EvidenceIssue, EvidenceProject, EvidenceSource } from "./evidence-walker.js";
+import type { EvidenceComment, EvidenceIssue, EvidenceProject, EvidenceSource } from "./evidence-walker.js";
 
 export const DESIGN_ASSET_LABEL = "design:asset";
 
@@ -123,6 +123,22 @@ export function createLinearEvidenceClient(apiUrl: string, apiKey: string, fetch
         content: data.project.content ?? "",
         documentContents: documents.map((d) => d.content ?? ""),
       };
+    },
+
+    async getProjectComments(projectId: string): Promise<EvidenceComment[]> {
+      // The root comments query, not Project.comments: on 2026-12-10 the
+      // latter returned nothing for projects whose threads held dozens of
+      // comments. Top-level only; a reply is never an intake request.
+      const page = async (after: string | null) =>
+        (
+          await query<{ comments?: Connection<EvidenceComment> }>(
+            `query($id:ID!,$after:String){ comments(first:${PAGE_SIZE},after:$after,filter:{ project:{ id:{ eq:$id } }, parent:{ null:true } }){ nodes{ body createdAt } ${PAGE_INFO} } }`,
+            { id: projectId, after: after },
+          )
+        ).comments ?? null;
+      const first = await page(null);
+      if (!first) return [];
+      return drainConnection(first, page);
     },
 
     async getIssue(issueIdOrIdentifier: string): Promise<EvidenceIssue | null> {

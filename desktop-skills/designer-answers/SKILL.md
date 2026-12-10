@@ -60,7 +60,22 @@ Find the epic this one depends on or shares a screen with. Check what it has act
 
 **2. Settle what the evidence settles.** Do not bring those rows to the designer. Tell them the count: how many rows the evidence confirmed, and how many need them.
 
-**3. Bring the open rows,** each in this shape:
+**3. Tag each open row and count them.** Every row that needs the designer is
+one decision, tagged by what a person is doing when they meet it:
+
+- `[happy path]`: things go as intended;
+- `[likely error]`: a mistake or failure people will commonly hit;
+- `[edge case]`: a rare combination, a limit, or an unusual state.
+
+Bring them in that order. Open with the totals, so the designer knows the size
+of the session before starting, for example: "There are 3 happy path
+decisions, 7 likely error cases and 6 edge cases. 16 decisions total." Start
+each decision with where it stands, for example "Decision 4 of 16
+[likely error]". Rows the evidence settled are not decisions and are not
+counted. A new row found along the way is added to the count, and the new
+total said.
+
+**4. Bring the open rows,** each in this shape:
 
 - the screen and the moment, as a person would meet it;
 - what the map says happens;
@@ -68,13 +83,34 @@ Find the epic this one depends on or shares a screen with. Check what it has act
 - the options, or your proposed wording, labelled as proposed;
 - which you lean to, and one sentence of why.
 
-**4. Use plain words, not row numbers.** Say what a row is about and put its number after in brackets.
+**5. Use plain words, not row numbers.** Say what a row is about and put its number after in brackets.
 
-**5. After every decision, say what it changes elsewhere:** other design rows, technical rows that back it, and lines of the epic's definition of done. If it changes nothing, say "nothing else changes".
+**6. After every decision, say what it changes elsewhere:** other design rows, technical rows that back it, and lines of the epic's definition of done. If it changes nothing, say "nothing else changes".
 
-**6. Record each decision in the designer's words.** Do not make it broader than what they said.
+**7. Record each decision in the designer's words.** Do not make it broader than what they said.
 
-**7. Raise what you find when you find it.** If the evidence shows something the map has no row for, say so. A missing behaviour is a new row for the map, not a note.
+**8. Raise what you find when you find it.** If the evidence shows something the map has no row for, say so. A missing behaviour is a new row for the map, not a note.
+
+## Tricky decisions
+
+The designer marks a decision worth remembering with `#tricky` in their answer,
+for example "approved as written #tricky". These are the small rules someone
+will ask about later: "does it work like this or that?" Each one gets an entry
+in the engagement's **Tricky decisions** document, so the people who answer
+those questions can find it next to the work.
+
+- The document lives on the engagement in the tracker, titled
+  `Tricky decisions`, beside its requirements documents. If there is none,
+  the first entry creates it.
+- Entries sit under a heading per epic, with its title and identifier, newest
+  epic first.
+- Each entry says, in plain words: **what was decided**, **why**, **what people
+  will see**, **where it is recorded** (the epic, the row number, and "the
+  designer's reply of" its date), and **what would reopen it**.
+- The entry summarises and points; the reply stays the record. Never write
+  anything into the entry that the reply does not say.
+- Mark the decision `#tricky` in the draft file when it is made, and write the
+  entry with the other edits, before the comment (see "Posting").
 
 ## When you may say it is ready
 
@@ -100,8 +136,35 @@ A reply in the thread is what starts the Specification agent, and it reads the e
 
 - Post nothing until the designer approves. Each post needs its own approval.
 - Write the reply by row number, since the Specification agent matches answers to rows that way. State that the designer is answering as the designer, so the gate clears.
-- **List every edit the reply implies, and make them yourself, before the comment.** Check the epic body against the reply: the lines it changes are yours to edit, since the Specification agent never edits an epic body. So are sibling epics or stories, and documents. The map document is the one exception: it is the agent's, and the reply asks it for those changes. Show the list beside the reply, so one approval covers both.
+- **List every edit the reply implies, and make them yourself, before the comment.** Check the epic body against the reply: the lines it changes are yours to edit, since the Specification agent never edits an epic body. So are sibling epics or stories, and documents. The map document is the one exception: it is the agent's, and the reply asks it for those changes. A Tricky decisions entry for each decision marked `#tricky` is on the list too. Show the list beside the reply, so one approval covers both.
 - **Then apply the edits.** Re-read each thing first, since someone may have changed it while you worked, and re-read it after, to confirm it says what was approved. Name in the reply what you already changed, so the reply and the epic agree.
 - **Post the comment last,** with the approved text exactly, as a reply under the Specification agent's comment. Read that comment's id from the thread.
-- **After posting, re-read the issue and report only:** what was posted, what was edited, and what happens next. Edit nothing once the comment is up. A change you find later is its own round: approved, applied, and ended with its own comment.
-- If a decision should stand for every later epic, say so. It becomes a standing rule only when the designer writes it into the design issue's description.
+- **After posting, re-read the issue and report only:** what was posted, what was edited, and what happens next. Edit nothing about this epic once the comment is up: not the epic, its siblings, or anything the running agent reads for it. A change you find later is its own round: approved, applied, and ended with its own comment. Loose ends live elsewhere, and come next.
+
+## Loose ends
+
+A decision often implies work outside this epic: a rule that should bind every
+later epic, a record elsewhere that is now wrong, a screen already built the
+old way, a design asset that disagrees with what was decided. These are loose
+ends. None of them belongs in the reply, and none of them may be lost.
+
+- **Record each one in the draft file when it is found.** List them in the
+  statement the designer approves, under "carried forward", so none is
+  discovered only after posting.
+- **After posting, offer them one at a time,** each with what you would write
+  and where, and act on each only with its own approval.
+- **Each goes to its own home:**
+  - **A rule for every later epic** goes into the design issue's description,
+    in the designer's words, with their name and the date. It is a standing
+    rule only once it is there.
+  - **A correction to another epic's record** is a comment on that epic,
+    saying what was decided here and what it changes there. Never edit that
+    epic's map or its resolved answers.
+  - **Built work that needs changing** becomes a new epic, through the
+    `ad-hoc-epic-creation` skill. Never edit an epic or story that is done to
+    carry it.
+  - **The design assets themselves,** such as a prototype or a wording file,
+    are the designer's. Prepare the change; push or upload it only where you
+    have the access and the designer's word, and otherwise hand it to them.
+- **Close by saying where each one went,** and which are still waiting on
+  someone.

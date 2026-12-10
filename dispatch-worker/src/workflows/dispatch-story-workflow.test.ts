@@ -346,6 +346,49 @@ describe("dispatchStoryWorkflow", () => {
     expect(movedStoryIds).toEqual([baseInput.storyId]);
   }, 30_000);
 
+  it("works on the branches the branch step found, not the tracker's names, after a rename", async () => {
+    const { client, nativeConnection } = testEnv;
+    const taskQueue = "test-renamed-branches";
+    const dispatchedBranches: { storyBranch: string; epicBranch: string }[] = [];
+    const lookedUp: { storyBranch: string; epicBranch: string }[] = [];
+
+    const worker = await Worker.create({
+      connection: nativeConnection,
+      taskQueue: taskQueue,
+      workflowsPath: WORKFLOWS_PATH,
+      activities: {
+        ...happyPathUpToPullRequest(),
+        createStoryBranch: async () => ({ epicBranch: "proj-10-refund-flow", storyBranch: "proj-101-refund-api" }),
+        dispatchSpecialist: async (input: { storyBranch: string; epicBranch: string }) => {
+          dispatchedBranches.push({ storyBranch: input.storyBranch, epicBranch: input.epicBranch });
+          return "specialist-container-abc123";
+        },
+        findPullRequest: async (_repoBase: unknown, storyBranch: string, epicBranch: string) => {
+          lookedUp.push({ storyBranch: storyBranch, epicBranch: epicBranch });
+          return { number: 42, url: PR_URL };
+        },
+        requestPullRequestReviewer: async () => "example-reviewer",
+        awaitPullRequestOutcome: async () => ({ outcome: "merged" }),
+        postPullRequestNotice: async () => 1,
+        editPullRequestNotice: async () => {},
+        postDispatchFailed: unexpectedCall("postDispatchFailed"),
+        moveStoryToTodo: unexpectedCall("moveStoryToTodo"),
+      },
+    });
+
+    await worker.runUntil(async () => {
+      await client.workflow.execute(dispatchStoryWorkflow, {
+        workflowId: "test-renamed-branches-1",
+        taskQueue: taskQueue,
+        args: [baseInput],
+      });
+    });
+
+    const renamed = { storyBranch: "proj-101-refund-api", epicBranch: "proj-10-refund-flow" };
+    expect(dispatchedBranches).toEqual([renamed]);
+    expect(lookedUp).toEqual([renamed]);
+  }, 30_000);
+
   it("dispatches a revision round on a change request, with its own turn budget, then resumes watching past that review", async () => {
     const { client, nativeConnection } = testEnv;
     const taskQueue = "test-revision-round";

@@ -1,11 +1,13 @@
+import sharp from "sharp";
 import { describe, it, expect } from "vitest";
 import { createAttachmentPreloader, type AttachmentPreloadConfig } from "./attachment-preload.js";
 import { fakeLinear, file, issue, recordingAnthropic, silentLogger, type FakeTracker } from "./test-fakes.js";
 
 const CONFIG: AttachmentPreloadConfig = {
   walk: { maxHops: 3, maxNodes: 40 },
-  budget: { totalTokens: 1_000, maxTextFileTokens: 400, maxNativeImages: 100, manyImageThreshold: 20, manyImageMaxSide: 2000 },
+  budget: { totalTokens: 1_000, maxTextFileTokens: 400, maxNativeImages: 100, manyImageThreshold: 20, manyImageMaxSide: 3000 },
   download: { maxFileBytes: 1_000, maxTotalBytes: 1_500 },
+  images: { maxLongEdge: 2576 },
   fileExpirySeconds: 24 * 60 * 60,
   minRemainingFileLifeMs: 6 * 60 * 60 * 1000,
 };
@@ -62,6 +64,26 @@ describe("attachment preloader", () => {
     expect(manifest).toContain("$INPUT_DIR/Spec.docx");
     expect(manifest).toMatch(/5\. "Pull request" \(on PROJ-1\) — a link, not a file/);
     expect(manifest).toMatch(/Never fetch an attachment/);
+  });
+
+  it("shrinks an image too large for Claude to see whole, and says so", async () => {
+    const capture = await sharp({ create: { width: 4000, height: 2000, channels: 3, background: { r: 0, g: 0, b: 0 } } })
+      .png()
+      .toBuffer();
+    const linear = fakeLinear(
+      tracker([{ id: "a", title: "Checkout capture", url: `${UPLOAD}a` }], { [`${UPLOAD}a`]: file("image/png", capture) }),
+    );
+    const config = {
+      ...CONFIG,
+      budget: { ...CONFIG.budget, totalTokens: 1_000_000 },
+      download: { maxFileBytes: 1_000_000, maxTotalBytes: 1_000_000 },
+    };
+    const result = await createAttachmentPreloader(linear, config).preload(recordingAnthropic(), SCOPE, "model", silentLogger);
+
+    expect(result.blocks.map((b) => b.type)).toEqual(["text", "image", "text"]);
+    expect(manifestOf(result.blocks as { type: string; text?: string }[])).toContain(
+      "shrunk from 4000×2000 px to 2576×1288 px",
+    );
   });
 
   it("measures files one by one and leaves them out of the pre-flight blocks", async () => {

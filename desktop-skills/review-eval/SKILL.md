@@ -36,6 +36,7 @@ Sort the rows by outcome into what the skill is expected to do:
 | **Sent**, **Later round** | Raise it. The reviewer wanted it fixed. |
 | **Wrong**, **Intentional** | Stay quiet. The reviewer rejected it. |
 | **Not worth a round** | Nothing. It was true and the reviewer dropped it. It is not scored either way. |
+| **Outside the story** | Raise it. It was true and worth fixing, though not in this story. |
 
 A finding the reviewer raised themselves and sent counts the same as one the skill raised. Mark it in the report, because a finding only a person saw is the most useful kind to learn the skill can now see.
 

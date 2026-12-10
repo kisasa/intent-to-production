@@ -134,11 +134,19 @@ export const activationConfig: ActivationConfig = {
       // The API's vision documentation (read 2026-10-23) allows up to 100
       // images per request on a 200K-context model, and more on others, so
       // 100 is safe for any lane's model. At 50, Intake on a 72-capture
-      // requirements document lost 22 captures to the sandbox. Past 20 image
-      // and document blocks, every image must be at most 2000 px a side.
+      // requirements document lost 22 captures to the sandbox. Past 20
+      // images, every image must be at most 3000 px a side (read 2026-12-10;
+      // it was 2000, and PDFs counted toward the 20, when first read).
       maxNativeImages: 100,
       manyImageThreshold: 20,
-      manyImageMaxSide: 2000,
+      manyImageMaxSide: 3000,
+    },
+    images: {
+      // The largest native resolution of any current model (Claude 4.7 and
+      // later; earlier models stop at 1568). The API shrinks anything bigger
+      // before the model sees it, so this loses nothing, and it sits under
+      // the many-image side limit above.
+      maxLongEdge: 2576,
     },
     download: {
       // Bounds on what pre-load holds in this process's memory. The listener

@@ -117,15 +117,20 @@ it needs to provide.
 
 ### 3. Verify the branch chain
 
-You do not name branches and you do not create them. The tracker assigned the
-names and the chain was set up before you were dispatched. Confirm it is real:
+You do not name branches and you do not create them. Your dispatch names the
+epic branch and your story branch, and the chain was set up before you were
+dispatched. Confirm it is real:
 
 ```
 <trunk>                    the repository's default branch, usually main
 └── <BRD branch>           the epic branch's base
-    └── <epic branch>      the tracker's branch name on the parent epic
-        └── <story branch> the tracker's branch name on your story
+    └── <epic branch>      the epic branch your dispatch names
+        └── <story branch> the story branch your dispatch names
 ```
+
+Use the names your dispatch gives you, even when the tracker shows a different
+one. The tracker rebuilds a branch name from the issue's title, so after a
+rename it shows a name no branch carries.
 
 Your story branch must exist, be checked out, and be based on the epic branch.
 The epic branch must be based on the BRD branch rather than directly on the

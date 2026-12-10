@@ -150,7 +150,21 @@ room when possible. What comes out:
 - Evidence placed where a downstream agent can open it: text as project
   documents, binaries on the evidence issue, and a legend in the project
   description saying what each artifact is and which is authoritative.
-- The PM applies `ready for intake`. Nobody else does.
+- **An intake request:** a comment on the engagement, written by the skill,
+  telling the Intake Agent what this run is for. A later requirements document
+  for the same client joins the same engagement: the skill resets the
+  engagement to Backlog, removes Intake's own labels, and writes the request.
+  Each document's work is collected in a grouping the PM chooses.
+- The PM applies `ready for intake`. Nobody else does. Until then the
+  request is the PM's to edit.
+
+**The next epic, later.** Once a document is placed, the PM may ask for one
+epic at a time instead of releasing a slice map's epics. The same skill
+prepares an epic request: which rows, what each in-scope item covers, what is
+left out and where it went, what the epic waits on. It resets the engagement
+and writes the request the same way. Intake cuts that one epic and checks it
+against the rest of the engagement. Only one intake request is open on an
+engagement at a time.
 
 ## 5. The per-area rhythm
 

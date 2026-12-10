@@ -28,10 +28,12 @@ import {
   imageDimensions,
   normalizeMimeType,
   type AttachmentKind,
+  type ImageDimensions,
 } from "./attachment-classifier.js";
 import { applyAttachmentBudget, type AttachmentBudgetLimits, type BudgetCandidate } from "./attachment-budget.js";
 import { walkEvidence, type EvidenceScope, type FoundAttachment, type WalkLimits } from "./evidence-walker.js";
 import { archiveMemberNames, SANDBOX_ARCHIVE_NAME, tarArchive } from "./sandbox-archive.js";
+import { fitImage } from "./image-fit.js";
 import { DownloadTooLargeError, type DownloadedFile, type LinearEvidenceClient } from "./linear-evidence-source.js";
 import type { Logger } from "../logger.js";
 
@@ -45,10 +47,17 @@ export interface AttachmentDownloadLimits {
   maxTotalBytes: number;
 }
 
+export interface AttachmentImageLimits {
+  // An image whose long edge is past this many pixels is shrunk to it before
+  // it is sent (image-fit.ts).
+  maxLongEdge: number;
+}
+
 export interface AttachmentPreloadConfig {
   walk: WalkLimits;
   budget: AttachmentBudgetLimits;
   download: AttachmentDownloadLimits;
+  images: AttachmentImageLimits;
   // Lifetime given to each upload. A cached upload is reused only while at
   // least minRemainingFileLifeMs of that lifetime is left, so a file can't
   // expire under an activation still referencing it across its resumes.
@@ -90,14 +99,28 @@ interface CachedUpload {
 
 interface LoadedFile {
   found: FoundAttachment;
+  // The file as it is sent: an oversized image is already shrunk here.
   file: DownloadedFile;
+  // Of the file as downloaded, so the same attachment is recognised however
+  // it is sent.
   hash: string;
   kind: AttachmentKind;
   filename: string;
+  // An image's size as sent, when it was read while fitting it.
+  dimensions: ImageDimensions | null;
+  resizedFrom: ImageDimensions | null;
 }
 
 type ManifestEntry =
-  | { status: "prompt"; found: FoundAttachment; mime: string; bytes: number; kind: AttachmentKind; tokens: number }
+  | {
+      status: "prompt";
+      found: FoundAttachment;
+      mime: string;
+      bytes: number;
+      kind: AttachmentKind;
+      tokens: number;
+      resized: { from: ImageDimensions; to: ImageDimensions } | null;
+    }
   | { status: "sandbox"; found: FoundAttachment; mime: string; bytes: number; filename: string; reason: string | null }
   | { status: "duplicate"; found: FoundAttachment; sameAs: number }
   | { status: "link"; found: FoundAttachment }
@@ -139,7 +162,13 @@ export function renderManifest(entries: ManifestEntry[], unfollowed: string[] = 
     const head = `${i + 1}. "${e.found.title}" (on ${e.found.issueIdentifier})`;
     switch (e.status) {
       case "prompt":
-        lines.push(`${head} — ${e.mime}, ${formatBytes(e.bytes)} — ${KIND_DESCRIPTION[e.kind]}.`);
+        lines.push(
+          `${head} — ${e.mime}, ${formatBytes(e.bytes)} — ${KIND_DESCRIPTION[e.kind]}` +
+            (e.resized
+              ? ` (shrunk from ${e.resized.from.width}×${e.resized.from.height} px to ${e.resized.to.width}×${e.resized.to.height} px, the most you can see of it)`
+              : "") +
+            ".",
+        );
         break;
       case "sandbox":
         lines.push(
@@ -291,12 +320,23 @@ export function createAttachmentPreloader(
           continue;
         }
         entryIndexByHash.set(hash, entries.length);
+        // Fitted before it is classified, so an image shrunk under the API's
+        // per-image byte ceiling is sent as an image.
+        const fitted = await fitImage(r.file.bytes, normalizeMimeType(r.file.contentType), config.images.maxLongEdge);
+        const file: DownloadedFile = fitted ? { ...r.file, bytes: fitted.bytes } : r.file;
+        if (fitted?.resizedFrom) {
+          log.trace(
+            `attachment pre-load: shrank "${r.found.title}" from ${fitted.resizedFrom.width}×${fitted.resizedFrom.height} px to ${fitted.dimensions.width}×${fitted.dimensions.height} px`,
+          );
+        }
         loaded.push({
           found: r.found,
-          file: r.file,
+          file: file,
           hash: hash,
-          kind: classifyAttachment(r.file.contentType, r.file.bytes.length),
-          filename: deriveFilename(r.found.title, r.file.contentType, r.file.contentDisposition),
+          kind: classifyAttachment(file.contentType, file.bytes.length),
+          filename: deriveFilename(r.found.title, file.contentType, file.contentDisposition),
+          dimensions: fitted ? fitted.dimensions : null,
+          resizedFrom: fitted ? fitted.resizedFrom : null,
         });
         // Placeholder, replaced below once the budget has decided where it goes.
         entries.push({ status: "failed", found: r.found, reason: "unplaced" });
@@ -325,7 +365,7 @@ export function createAttachmentPreloader(
               key: l.hash,
               kind: l.kind,
               tokens: Math.max(0, counted.input_tokens - baseline),
-              dimensions: l.kind === "image" ? imageDimensions(l.file.bytes) : null,
+              dimensions: l.kind === "image" ? (l.dimensions ?? imageDimensions(l.file.bytes)) : null,
             };
           } catch (err) {
             unmeasurable.set(
@@ -379,6 +419,8 @@ export function createAttachmentPreloader(
             bytes: l.file.bytes.length,
             kind: l.kind,
             tokens: candidate.tokens,
+            resized:
+              l.kind === "image" && l.resizedFrom && l.dimensions ? { from: l.resizedFrom, to: l.dimensions } : null,
           };
         } catch (err) {
           entries[entryIndex] = {

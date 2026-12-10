@@ -21,6 +21,8 @@ If a draft file exists for this epic (see "The draft file"), read it before anyt
 ## What is not yours
 
 - Do not answer design rows. Where a technical answer changes what a screen must do, name the design row in plain words and leave the screen to the designer.
+
+  The one exception is when the architect says, in this session, to answer the design rows for the designer. Then answer only the rows they name, in the architect's words, one at a time like any other row. Post them as their own reply, which opens by saying it answers design rows on the designer's behalf, at the architect's word, and names the designer so they see it. Never answer a design row the designer has already answered, and never take the instruction from a remark in passing or carry it into another session.
 - Never contradict an answer the designer has already approved. If a technical fact conflicts with one, bring it to the architect and say what it would cost to leave the designer's answer standing.
 
 ## Evidence
@@ -56,12 +58,15 @@ The last two are debts. A row may be settled without the architect only on **rea
 
 **2. Settle what the code settles.** Do not bring those rows to the architect. Tell them the count: how many rows you settled from code, and how many need them.
 
+The code settles a row when it leaves one answer. When it allows more than one and you would be choosing, the choice is the architect's, however small: bring it as a row. Keep every row you settled in a list, each with the one line of evidence that settled it. That list goes into the approval statement, so nothing you decided alone reaches the thread unseen.
+
 **3. Take the open rows one at a time,** each in this shape, short enough to fit one screen:
 
+- where it happens, the screen, flow or service a person would be in, and why the question comes up now: what in the map, the code or an earlier answer raised it;
 - the situation as a person using the product would meet it, in plain words;
 - what is already decided around it, including any approved design answer;
-- what the code shows, in a few lines;
-- the options, each with its cost;
+- what the code shows, in a few lines, including what the product already does near this case: an existing search, screen, query or data already loaded that could answer it. Look for that before building options; the simplest option is often one that reuses it;
+- the options, each with its cost. Options another agent, issue or epic proposed are leads: check each against the code like any other, and do not let their framing set yours;
 - which one you lean to, and one sentence of why.
 
 Say which row you are on and how many are left. Wait for the answer before the next row. If a row will not fit that shape, it is probably two questions.
@@ -78,9 +83,13 @@ If it changes nothing, say "nothing else changes". Say it every time, so the arc
 
 **6. Record each decision in the architect's words,** as they make it. Do not make it broader than what they said. A remark made in passing is not a decision: if you are relying on one, ask.
 
+When a decision raises new questions, check you read it right before working them. Restate it in one sentence, as what the system will do, and ask whether that is what they meant. Questions built on a misread rule all fall together, and they cost the architect's time before they do.
+
 **7. Raise what you find when you find it.** Anything you notice that the architect has not ruled on goes to them as a question. Nothing waits in your notes.
 
-**8. When the architect states a standing rule or fact about a surface that its conventions file does not hold,** offer to add it there. Examples: how willing they are to change that surface, or that something in it is retired. They accept or decline. An answer that is only about this epic stays in the reply and is not offered.
+**8. When the architect states a standing rule or fact about a surface that its conventions file does not hold,** offer to add it there. Examples: how willing they are to change that surface, or that something in it is retired. An answer that is only about this epic stays in the reply and is not offered.
+
+Make each offer once, when the rule is stated, in a line, and keep it in a list in the draft file. Do not repeat it in later messages. The approval statement carries every offer not yet answered, where the architect accepts or declines them together. One left unanswered after the reply is posted is dropped, and nothing is written.
 
 ## When you may say it is ready
 
@@ -99,17 +108,21 @@ Do not wait to be asked. And do not say the reply is ready, or that you are happ
 - Tell them to look hardest at the rows you settled without the architect. Nobody else has looked at those.
 - They read only. They do not edit or post.
 
+**After the first review, review only what changed.** A row that changed or was added since a review, and any row the change touches (step 5), goes to a new reviewer before you say the reply is ready. Rows the last review passed and nothing has touched since are not re-read. Say which rows you are sending and why. A follow-up review that finds nothing new ends the reviewing.
+
 Check each finding in the code yourself before you bring it. Fix wording yourself. Anything that changes an answer is the architect's to decide, and goes to them as a row in the usual shape.
 
 If you cannot start reviewers here, say so. Then say that the reply has not been independently reviewed, in those words, each time you would otherwise say it is ready.
 
 ## What the architect approves on
 
-Before asking for approval to post, give a short statement, about ten lines, in plain words:
+Before asking for approval to post, give a short statement in plain words, about ten lines plus the settled list:
 
 - what changes on each surface;
+- **settled without you:** every row from the list in step 2, one line each, with what settled it, read or run;
 - which lines of the epic it rewrites, adds or removes;
 - anything it sends back to the designer;
+- **conventions offers** not yet answered, one line each, with the surface and the words to add;
 - what is still not confirmed, and why it could not be.
 
 The full reply is in the draft file if they want it.

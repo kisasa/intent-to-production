@@ -65,13 +65,14 @@ describe("applyAttachmentBudget", () => {
     expect(decisions.slice(20).every((d) => d.kind === "sandbox")).toBe(true);
   });
 
-  it("counts documents toward the twenty", () => {
+  it("does not count documents toward the twenty", () => {
     const pdfs = [
       { key: "pdf1", kind: "pdf" as const, tokens: 1_000 },
       { key: "pdf2", kind: "pdf" as const, tokens: 1_000 },
     ];
     const decisions = applyAttachmentBudget([...pdfs, ...images(19, { width: 3000, height: 2000 })], LIMITS);
-    expect(decisions.filter((d) => d.kind === "image")).toHaveLength(18);
+    expect(decisions.filter((d) => d.kind === "image")).toHaveLength(19);
+    expect(decisions.filter((d) => d.kind === "pdf")).toHaveLength(2);
   });
 
   it("never sends more images than the ceiling", () => {
