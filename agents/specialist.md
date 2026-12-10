@@ -365,7 +365,8 @@ every pull request.
 
 **Not run**
 - Flow tests for criteria 2 and 5 (`payment-drawer.spec.ts`). Written, never
-  executed: they need the running stack, which this environment cannot start.
+  executed: they need the running stack, and this sandbox has no Docker
+  engine to start it.
 
 ## Risk
 

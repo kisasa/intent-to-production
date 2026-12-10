@@ -6525,3 +6525,45 @@ new way for dispatch to refuse a story, and a launcher field every operator's
 launcher must handle. Variation already exists where it matters, because each
 deployment chooses its own image. It is worth revisiting only if two surfaces
 in one deployment need tool versions that cannot coexist in one image.
+
+## A running stack is the deployment's to provide, like any other tool (2026-12-10)
+
+**Observation.** On an epic closed in December 2026, 14 of its 15 stories had
+integration or browser flow tests that needed a running stack. The specialist
+wrote them and never ran them, and each report said Docker was not available.
+On a services surface, six stories' tests drove a full `docker compose` stack.
+The reviewer ran them by hand and found concurrent writes lost, ids changing
+between reads, a count query going from under a second to sixteen, and stored
+values erased by unrelated updates. Each cost a revision round. On a web
+surface and its flow project, eight stories never ran their browser tests, and
+the end-to-end story reported twelve written and none executed.
+
+**What the framework had said.** The runner image, its README and this ledger
+("Integration and E2E run in GitHub Actions, not a new AWS service", 2026-08-04)
+said Docker was absent and not coming. The reason was that the specialist could
+not assume its launcher grants privileged mode, so running-stack suites would
+run in GitHub Actions on the epic's PR into the BRD branch. That reasoning came
+from the first deployment's platform, Fargate, and stayed in the framework
+after the framework stopped assuming any cloud. The epic-PR automation was
+parked on 2026-09-02, so in practice nothing ran these suites before review.
+
+**Rule: whether the specialist can stand up a running stack is the
+deployment's to provide, the same as every other tool.** This follows the
+2026-12-08 entry: the framework does not know what a surface's tests need, and
+a Docker engine is one more thing a deployment's image and launcher supply.
+The published image still carries no engine and no `docker` client, because not
+every launcher can give a container an engine to reach.
+`specialist-runner/README.md`, "Extending the image", says what a deployment
+adds. The specialist needed no change: it runs what the sandbox can and lists
+the rest under Not run with the reason. In a deployment without an engine,
+those suites are still first run by the reviewer.
+
+**What was weighed and set aside: a CI job on each story's PR.** It would run
+the suites the specialist could not, before review. But the specialist has
+finished by the time it runs and never sees its result, so a red run still
+costs a revision round, which is the cost observed. A team can already add such
+a job to the CI that runs on story PRs, with no framework change.
+
+The epic-level procedure stands as it was: the architect stands the epic up,
+runs the suites, and three people sign off. The GitHub Actions automation on
+the epic's PR stays parked.
