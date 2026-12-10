@@ -27,6 +27,7 @@ Nothing is ticked, fixed, committed, pushed, merged, posted or deleted until the
 - Read the thread, the API map and any decision recorded there. A recorded decision outranks your reading of the code.
 - Read each story's pull request for its review records (comments that begin `<!-- review-record:`). They say what was checked at story level, what was dropped and why, and what was run. A story with no record gets said so in your report; don't infer one.
 - From those records, list every story that was accepted with a failing test, with the test and the reason given. Each one is an open question for this check: by the end it has either been seen passing or been accepted again on purpose.
+- List every commit on the epic branch that came through no story's pull request and is not a merge from its base: a fix pushed straight to the branch, before or after the last story merged. For each, say who pushed it, what it changes, and whether it touches only tests or also what the product does. Check again before you report, since these keep arriving during a close.
 - Check the epic's status now, and again before you report.
 
 ## 2. Prove that what is running is the code under test
@@ -34,6 +35,8 @@ Nothing is ticked, fixed, committed, pushed, merged, posted or deleted until the
 Before anything is tested, establish which commit of each repository the running system was built from, and that it is the epic branch's head. Show the architect how you know. If you cannot show it, say so and stop: every result after this point depends on it.
 
 Tell the architect anything that could make the result misleading: a surface with no epic branch, an epic branch behind its base, uncommitted changes in a checkout.
+
+**An epic branch behind its base.** What gets tested should be what will merge, so offer to bring the branch up to date before testing: merge the base into the epic branch, never rebase it, so nothing has to be force-pushed. Do the merge somewhere that leaves the architect's own checkouts alone, and show them, for each repository, what the base brings in and any conflict with the resolution you propose. Push only on their word. The merge commits become the heads under test, so the running system is built from them.
 
 ## 3. Agree a plan before testing
 
@@ -65,7 +68,7 @@ Where a person has to act (signing in, entering a secret, pressing something tha
 
 When a line fails, find the cause before reporting it: the code under test, the environment, or the data. Say which.
 
-**Run the suites in full.** Story reviews usually run only the tests a story added or touched, so this is the first time everything runs together. For each run, record its scope, who ran it, the commit, and the counts. Whoever runs it adds a screenshot to the epic, passing or not. Anything less than every test passing needs the architect's reason before the epic closes, with the failing tests named.
+**Run the suites in full.** Story reviews usually run only the tests a story added or touched, so this is the first time everything runs together. For each run, record its scope, who ran it, the commit, and the counts. A run anyone can open later, such as a CI run, is recorded by its link, with the commit and counts. A run nobody else can see, such as one on a local machine, needs a screenshot on the epic from whoever ran it, passing or not. Anything less than every test passing needs the architect's reason before the epic closes, with the failing tests named.
 
 ## 6. Report by line
 
@@ -83,6 +86,7 @@ Then **what was run**: each full-suite run from step 5 with its scope, who ran i
 After the table:
 
 - **Findings** that are not failures of a line: what happens, where, whether this epic introduced it, and the fix in a sentence.
+- **Commits outside the stories:** each commit from step 1, one line each. Nobody reviewed it as a story, so each is the architect's call: accept it as part of this epic, or take it out into its own story. A commit that changes what the product does and that no line of the definition of done covers says so. The evidence comment records each answer.
 - **Traced to a story:** when a failure or finding goes back to a decision in a story's review record, name the story and the record.
 - **How some results were reached,** when you used a route a user would not.
 - **Left behind:** data added, settings changed, anything rebuilt or uncommitted.
@@ -106,7 +110,7 @@ Tick a line of the coverage checklist only when the architect names it. Change t
 
 ## 9. What the epic taught
 
-Do this once the evidence is posted. It never holds up the merge: if the architect wants to merge first, do step 10 and come back.
+Do this once the evidence is posted. It never holds up the merge: if the architect wants to merge first, do step 10 and come back. Coming back is part of the close, not an extra: once step 10 is done, bring the lessons without being asked, and do not call the epic closed while they are open.
 
 **Read five things:**
 
@@ -131,7 +135,7 @@ Only then say where a fix belongs. A failure of tooling is not fixed by a rule f
 
 **Keep the list short.** Offer a lesson when it happened more than once, or when it happened once and cost real time. Four or five, not thirty.
 
-**Give each lesson the same shape:**
+**Give each lesson the same shape.** Open with two plain sentences: the problem as someone new to the epic would understand it, and what it cost. Then the fields, which the lessons comment needs:
 
 - **What happened:** one or two sentences.
 - **Surface:** every surface it was seen on.
@@ -149,6 +153,8 @@ Only then say where a fix belongs. A failure of tooling is not fixed by a rule f
 | Something a check or a tool should catch | A story | Offer to file it as a story. A lesson that needs building is not handled by writing it down. |
 | Something true for any team using the pipeline | The framework's own repository | Draft an issue for it, with every detail of this product removed. |
 
+**Before proposing an issue or a story, look for one that already covers it.** Search the open issues of the repository it would go to, and its recently closed ones, and the tracker for a story. Say what you found: an issue that already covers the lesson gets a comment with this epic's evidence, not a second issue; one that covers part of it says which part is left. Say so too when you found nothing, and where you looked.
+
 The architect answers each lesson: accept, decline, or leave for now. Write nothing anywhere until they accept.
 
 **Record the answers.** Post one comment on the epic:
@@ -160,13 +166,15 @@ The architect answers each lesson: accept, decline, or leave for now. Write noth
 
 with each lesson, its answer, and for a declined one the architect's reason in a sentence.
 
+**When lessons are left unanswered.** If the architect moves on with lessons still unanswered, ask once whether to post the lessons comment with those lessons marked **left for now**. That puts them on the epic, where the next close reads them (see above) and offers them again. A draft kept only in this conversation or a scratch file is lost when the session ends.
+
 ## 10. Close out
 
 Only when the architect says to merge. Merge the way this team merges an epic. If the conventions don't say how, ask, and offer to record the answer.
 
-Before merging, say whether anything was pushed to the epic branch since it was tested. After merging, confirm that what was merged is what was tested.
+Before merging, say whether anything was pushed to the epic branch since it was tested, and whether its base has moved since. For a base that moved, say what the new commits touch: a change to files the epic didn't touch can merge as it is; one that touches what was tested goes to the architect, who decides whether to bring the branch up to date and check again. After merging, confirm that what was merged is what was tested.
 
-Then, each with the architect's say-so: set the epic's status if the merge did not, remove branches that are fully contained in what was merged, and put back anything you changed in the environment.
+Then, each with the architect's say-so: set the epic's status if the merge did not, remove branches that are fully contained in what was merged, and put back anything you changed in the environment. If the lessons are not yet recorded, step 9 comes next.
 
 ## Notes
 

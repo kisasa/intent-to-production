@@ -104,6 +104,12 @@ this vocabulary ("Framework terms name a role, not a tracker's object").
    branch up, run the E2E suite, and sign off against that checklist —
    architect, designer, PM — before it merges. Automating this is
    deliberately parked.
+7. **Requirements-document wrap-up.** As a document's epics finish, the PM
+   runs the same writing skill to wrap it up: every row it did not build gets
+   one home (parked, moved to another document, design debt, de-scoped by the
+   client, or deleted), tricky decisions are recorded on the engagement, and
+   the architect gets a review message. It finishes the one document; the
+   engagement stays open for the others.
 
 The reasoning behind every one of those steps, and the failures that shaped
 them, is in the design ledger.

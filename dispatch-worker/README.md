@@ -40,6 +40,16 @@ dispatch are merged and closed-without-merging. The same poll also notices a
    work from an abandoned attempt, and the activity refuses it, naming the
    branch deletion as the remedy. A re-dispatch is a fresh start. It never
    rebases, re-parents, or deletes a branch.
+
+   The tracker rebuilds a branch name from the issue's current title, so a
+   rename moves the name while the branch cut under the old one stays put.
+   When a branch isn't under the tracker's name, the step looks for the one
+   branch whose name starts with the issue's identifier (`proj-10-`) and
+   uses it: the epic branch is read from it, and an older story branch is
+   reused and checked for abandoned work like any other. Several matches
+   fail the dispatch and name them; none is a guess. The step returns the
+   names it settled on, and every later step (the specialist's environment,
+   the PR lookup, revision rounds) uses those.
 4. **Dispatch the specialist** — starts its container through the worker's
    launcher, with an environment matching
    [`specialist-runner`](../specialist-runner)'s documented
@@ -345,7 +355,9 @@ fakes — the same "explicit parameter, not read internally" discipline
 `activities/create-story-branch.test.ts` covers the abandoned-work refusal:
 a reused branch with no commits of its own passes, one carrying commits is
 refused with the remedy named, and an unreadable comparison doesn't block
-the story. `activities/find-pull-request.test.ts` tests `pickPullRequest`
+the story. It also covers renames: an epic or story branch found under its
+old name by identifier, an identifier that only shares digits (`proj-10-`
+against `proj-101-`) never matching, and several matches refused. `activities/find-pull-request.test.ts` tests `pickPullRequest`
 only — the pure selection logic, not the fetch call around it, the same
 "parse/select is pure and tested, the IO wrapper isn't" split as
 `parseBlockingDependencyIds`. `workflows/revision-notices.test.ts` pins the

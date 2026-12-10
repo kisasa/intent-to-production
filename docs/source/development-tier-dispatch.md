@@ -125,7 +125,10 @@ Ask before you dispatch, not during review.
 ```
 
 Use the branch names the tracker already assigns to the epic and story; don't
-make up your own. The architect creates the BRD branch and the epic branch;
+make up your own. The tracker rebuilds a name from the issue's current title,
+so if the epic or story was renamed after its branch was cut, use the branch
+that already exists under the old name (the one starting with the issue's
+identifier) rather than cutting a second one. The architect creates the BRD branch and the epic branch;
 epic branches come off the BRD branch, never off the trunk. You create the story
 branch off the epic branch and check it out before you dispatch.
 

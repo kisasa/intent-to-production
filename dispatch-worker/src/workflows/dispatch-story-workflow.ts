@@ -141,11 +141,17 @@ export async function dispatchStoryWorkflow(input: DispatchStoryWorkflowInput): 
     const target = await resolveSurfaces(input.epicId, input.surfaces);
     const repoBase = target.repoBase;
 
-    await createStoryBranch({
+    // The activity returns the branches it actually found, which differ from
+    // the tracker's names after a rename. A run started before it returned
+    // anything replays with undefined, and keeps the tracker's names it was
+    // already using — same commands, so no version marker is needed.
+    const resolved = await createStoryBranch({
       repoBase: repoBase,
       epicBranch: input.epicBranch,
       storyBranch: input.storyBranch,
     });
+    const storyBranch = resolved?.storyBranch ?? input.storyBranch;
+    const epicBranch = resolved?.epicBranch ?? input.epicBranch;
 
     const specialistHandle = await dispatchSpecialist({
       storyId: input.storyId,
@@ -155,8 +161,8 @@ export async function dispatchStoryWorkflow(input: DispatchStoryWorkflowInput): 
       repoBase: repoBase,
       surfacePaths: target.surfaces.map((s) => s.path),
       surfaceSkills: [...new Set(target.surfaces.flatMap((s) => s.skills))],
-      storyBranch: input.storyBranch,
-      epicBranch: input.epicBranch,
+      storyBranch: storyBranch,
+      epicBranch: epicBranch,
       maxTurns: input.maxTurns,
     });
 
@@ -166,7 +172,7 @@ export async function dispatchStoryWorkflow(input: DispatchStoryWorkflowInput): 
       await deleteSpecialistProgressComment(progressCommentId);
     }
 
-    const pr = await findPullRequest(repoBase, input.storyBranch, input.epicBranch);
+    const pr = await findPullRequest(repoBase, storyBranch, epicBranch);
     if (!pr) {
       // No PR yet, for whatever reason (waiting on a dependency, blocked,
       // still thinking, crashed) — the specialist's own comment on the
@@ -240,8 +246,8 @@ export async function dispatchStoryWorkflow(input: DispatchStoryWorkflowInput): 
         repoBase: repoBase,
         surfacePaths: target.surfaces.map((s) => s.path),
         surfaceSkills: [...new Set(target.surfaces.flatMap((s) => s.skills))],
-        storyBranch: input.storyBranch,
-        epicBranch: input.epicBranch,
+        storyBranch: storyBranch,
+        epicBranch: epicBranch,
         maxTurns: REVISION_MAX_TURNS,
         revision: {
           round: revisionRound,

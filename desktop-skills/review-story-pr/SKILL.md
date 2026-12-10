@@ -63,7 +63,7 @@ A story that needs no changes gets the third record only.
 
 | Finding | Kind | Raised by | Outcome | Why |
 |---|---|---|---|---|
-| One line, with the file | acceptance criterion, correctness, departure, duplication or naming | skill or reviewer | one of the five below | the reviewer's reason, in a sentence |
+| One line, with the file | acceptance criterion, correctness, departure, duplication or naming | skill or reviewer | one of the six below | the reviewer's reason, in a sentence |
 
 The outcomes:
 
@@ -72,6 +72,7 @@ The outcomes:
 - **Wrong:** you misread the code.
 - **Intentional:** the code is that way on purpose.
 - **Not worth a round:** it is true, and the reviewer dropped it.
+- **Outside the story:** it is true and worth fixing, but it is not this story's to fix. It goes somewhere it will be picked up: a story filed through `ad-hoc-story-creation`, or a comment on the epic. Offer both; the reviewer chooses, and nothing is filed without their word. The record links to whichever was made. A finding the reviewer wants fixed but will not file is **Not worth a round**, with that reason, never this outcome with nothing behind it.
 
 Under the table, add the **What was run** block as it stood at this commit.
 
@@ -90,7 +91,7 @@ When the reviewer chose between fixes, add a **Choices** list under the table. F
 - each acceptance criterion, and whether it was checked by reading the code and its test or by running it;
 - the rounds used;
 - anything still marked **Later round**, with its final outcome;
-- **Not sent:** every finding from step 3 that no round carried, one line each, with its kind, its outcome (**Wrong**, **Intentional** or **Not worth a round**) and the reviewer's reason. A departure from the story accepted as is goes here too. For each one, say whether the story's text was changed and quote the new line, or say why it was left as it is. When no round was needed, this is the only place those findings are kept.
+- **Not sent:** every finding from step 3 that no round carried, one line each, with its kind, its outcome (**Wrong**, **Intentional**, **Not worth a round** or **Outside the story**, with its link) and the reviewer's reason. A departure from the story accepted as is goes here too. For each one, say whether the story's text was changed and quote the new line, or say why it was left as it is. When no round was needed, this is the only place those findings are kept.
 
 ## What was run
 
